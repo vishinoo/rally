@@ -2,9 +2,10 @@ import type { Session } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { Profile } from './types';
+import { unregisterPush } from './push';
 import { friendlyError, supabase } from './supabase';
 
 interface AuthState {
@@ -27,13 +28,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
 
+  // Only the most recent request may set the profile, so a slow fetch for a
+  // previous account can't overwrite the current one after switching users.
+  const latestUser = useRef<string | undefined>(undefined);
   const loadProfile = useCallback(async (userId: string | undefined) => {
+    latestUser.current = userId;
     if (!userId) {
       setProfile(null);
       return;
     }
     const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
-    setProfile((data as Profile | null) ?? null);
+    if (latestUser.current === userId) setProfile((data as Profile | null) ?? null);
   }, []);
 
   useEffect(() => {
@@ -115,6 +120,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    await unregisterPush(data.session?.user.id).catch(() => {});
     await supabase.auth.signOut();
   }, []);
 
