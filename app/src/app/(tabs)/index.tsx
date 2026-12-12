@@ -7,10 +7,11 @@ import { formatDuration } from '@/core/timer';
 import { activityText } from '@/features/activity';
 import { LiveRoomCard } from '@/features/room-cards';
 import { useAuth, useUserId } from '@/lib/auth';
-import { useChallenges, useFriendsStudying, useMyRooms, useNotifications, useRecentActivity, useWeekFocus } from '@/lib/queries';
+import { useChallenges, useFriendsStudying, useMyRooms, useNotifications, usePendingClaims, useRecentActivity, useWeeklyProgress } from '@/lib/queries';
+import { weekProgress } from '@/core/goals';
 import { nameOf } from '@/lib/types';
 import { useNow } from '@/lib/use-now';
-import { Avatar, Button, Card, EmptyState, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
+import { Avatar, Button, Card, EmptyState, ProgressBar, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
 import { colors } from '@/ui/theme';
 
 function greeting(d = new Date()) {
@@ -23,7 +24,8 @@ export default function Home() {
   const now = useNow(60_000);
   const { profile, refreshProfile } = useAuth();
   const rooms = useMyRooms();
-  const week = useWeekFocus(uid);
+  const week = useWeeklyProgress();
+  const claims = usePendingClaims();
   const friendsStudying = useFriendsStudying();
   const challenges = useChallenges();
   const activity = useRecentActivity();
@@ -39,7 +41,7 @@ export default function Home() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([refreshProfile(), rooms.refetch(), week.refetch(), challenges.refetch(), activity.refetch(), friendsStudying.refetch()]);
+    await Promise.all([refreshProfile(), rooms.refetch(), week.refetch(), claims.refetch(), challenges.refetch(), activity.refetch(), friendsStudying.refetch()]);
     setRefreshing(false);
   };
 
@@ -71,9 +73,31 @@ export default function Home() {
 
       <Row gap={8}>
         <Stat value={`${profile?.current_streak ?? 0}`} label={profile?.current_streak === 1 ? 'day streak' : 'day streak'} />
-        <Stat value={formatDuration(week.data ?? 0)} label="this week" />
+        <Stat value={formatDuration((week.data?.minutes ?? 0) * 60)} label="this week" />
         <Stat value={(profile?.total_points ?? 0).toLocaleString()} label="points" />
       </Row>
+
+      {profile?.weekly_goal_minutes ? (
+        <Card onPress={() => router.push('/focus-settings')} accessibilityLabel="Weekly target" style={{ gap: 8 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T v="label">Weekly target</T>
+            <T v="caption" color={colors.muted}>{weekProgress(week.data?.minutes ?? 0, profile.weekly_goal_minutes).label}</T>
+          </Row>
+          <ProgressBar value={weekProgress(week.data?.minutes ?? 0, profile.weekly_goal_minutes).fraction} />
+        </Card>
+      ) : null}
+
+      {claims.data?.length ? (
+        <Card tone="sunk" onPress={() => claims.data![0].room_id && router.push(`/room/${claims.data![0].room_id}`)} accessibilityLabel="Goals waiting for your confirmation" style={{ gap: 4 }}>
+          <T v="label">{claims.data.length === 1 ? '1 goal to confirm' : `${claims.data.length} goals to confirm`}</T>
+          <T v="caption" color={colors.muted} numberOfLines={2}>
+            {claims.data
+              .slice(0, 3)
+              .map((c) => `${c.display_name?.trim() || c.username}: “${c.objective || 'their goal'}”`)
+              .join(' · ')}
+          </T>
+        </Card>
+      ) : null}
 
       {live.map((r) => (
         <LiveRoomCard key={r.id} room={r} onPress={() => router.push(`/room/${r.id}`)} />

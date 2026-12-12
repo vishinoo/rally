@@ -62,6 +62,7 @@ function RootNavigator() {
         <Stack.Screen name="profile/[username]" />
         <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="friends" />
+        <Stack.Screen name="focus-settings" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="u/[username]" />
         <Stack.Screen name="recap/[lockin]" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.night } }} />

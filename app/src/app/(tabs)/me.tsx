@@ -5,19 +5,22 @@ import { useState } from 'react';
 import { Alert, Pressable, RefreshControl, Share, Switch, View } from 'react-native';
 
 import * as Focus from '../../../modules/rally-focus';
+import { weekProgress } from '@/core/goals';
 import { formatDuration } from '@/core/timer';
 import { timeAgo } from '@/features/activity';
 import { useAuth, useUserId } from '@/lib/auth';
 import { friendUrl } from '@/lib/links';
-import { useAchievements, useLedger, useWeekFocus } from '@/lib/queries';
+import { useAchievements, useLedger, useWeeklyProgress } from '@/lib/queries';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { nameOf } from '@/lib/types';
-import { Avatar, Button, Card, Divider, Pill, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
+import { Avatar, Button, Card, Divider, Pill, ProgressBar, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
 import { colors } from '@/ui/theme';
 
 const LEDGER_LABELS: Record<string, string> = {
   session_completed: 'Finished a session',
-  goal_confirmed: 'Hit your session goal',
+  goal_confirmed: 'Goal confirmed by your room',
+  goal_unverified: 'Finished your goal (unconfirmed)',
+  goal_self: 'Finished your goal',
   phone_away_kept: 'Phone stayed locked',
   streak_day: 'Study streak day',
   streak_week: 'Seven-day streak bonus',
@@ -42,11 +45,10 @@ export default function Me() {
   const uid = useUserId();
   const qc = useQueryClient();
   const { profile, refreshProfile, signOut } = useAuth();
-  const week = useWeekFocus(uid);
+  const week = useWeeklyProgress();
   const achievements = useAchievements(uid);
   const ledger = useLedger(uid);
   const [refreshing, setRefreshing] = useState(false);
-  const [lockStatus, setLockStatus] = useState(Focus.getAuthorizationStatus());
   const [savingRecap, setSavingRecap] = useState(false);
 
   if (!profile) return null;
@@ -64,17 +66,6 @@ export default function Me() {
     setSavingRecap(false);
     if (error) Alert.alert('Could not save', friendlyError(error));
     else refreshProfile();
-  }
-
-  async function setUpLock() {
-    try {
-      const s = lockStatus === 'approved' ? 'approved' : await Focus.requestAuthorization();
-      setLockStatus(s);
-      if (s === 'approved') await Focus.pickAllowedApps();
-      else if (s === 'denied') Alert.alert('Screen Time is off for Rally', 'Turn it on in Settings › Screen Time › Apps with Screen Time Access.');
-    } catch (e) {
-      Alert.alert('Phone lock', e instanceof Error ? e.message : 'Something went wrong.');
-    }
   }
 
   function confirmSignOut() {
@@ -118,9 +109,23 @@ export default function Me() {
         <Stat value={`${profile.current_streak}d`} label={`Streak · best ${profile.longest_streak}d`} />
       </Row>
       <Row gap={10}>
-        <Stat value={formatDuration(week.data ?? 0)} label="Focus this week" />
+        <Stat value={formatDuration((week.data?.minutes ?? 0) * 60)} label="Focus this week" />
         <Stat value={String(profile.sessions_completed)} label="Sessions" />
       </Row>
+      <Card style={{ gap: 8 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T v="label">Weekly target</T>
+          <Button title={profile.weekly_goal_minutes ? 'Change' : 'Set one'} kind="ghost" style={{ minHeight: 32, paddingHorizontal: 8 }} onPress={() => router.push('/focus-settings')} />
+        </Row>
+        {profile.weekly_goal_minutes ? (
+          <>
+            <ProgressBar value={weekProgress(week.data?.minutes ?? 0, profile.weekly_goal_minutes).fraction} />
+            <T v="caption" color={colors.muted}>{weekProgress(week.data?.minutes ?? 0, profile.weekly_goal_minutes).label}</T>
+          </>
+        ) : (
+          <T v="caption" color={colors.muted}>Pick how many hours you want to study this week. Rally measures it for you.</T>
+        )}
+      </Card>
       <T v="caption" color={colors.muted}>
         {formatDuration(profile.total_focus_seconds)} focused all time · {profile.challenges_completed} challenges completed. Points are for bragging rights only.
       </T>
@@ -166,17 +171,13 @@ export default function Me() {
         <Divider />
         <LinkRow icon="bell" label="Notifications" onPress={() => router.push('/notifications')} />
         <Divider />
-        {Focus.isAvailable() ? (
-          <>
-            <LinkRow
-              icon="lock.iphone"
-              label="Phone lock"
-              detail={lockStatus === 'approved' ? 'Choose allowed apps' : lockStatus === 'denied' ? 'Off' : 'Set up'}
-              onPress={setUpLock}
-            />
-            <Divider />
-          </>
-        ) : null}
+        <LinkRow
+          icon="lock.iphone"
+          label="Focus & phone lock"
+          detail={Focus.isAvailable() ? (Focus.getAuthorizationStatus() === 'approved' ? (Focus.getPreferredMode() === 'block' ? 'Block list' : 'Strict') : 'Set up') : undefined}
+          onPress={() => router.push('/focus-settings')}
+        />
+        <Divider />
         <Row style={{ paddingVertical: 13 }}>
           <SymbolView name="film" size={20} tintColor={colors.ink2} />
           <View style={{ flex: 1 }}>
