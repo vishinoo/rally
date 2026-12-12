@@ -53,6 +53,9 @@ export const qk = {
   achievements: (userId: string) => ['achievements', userId] as const,
   categories: ['categories'] as const,
   todayStats: (userId: string) => ['stats', userId] as const,
+  weekly: (roomId?: string | null) => ['weekly', roomId ?? 'me'] as const,
+  friendsOverview: ['friends', 'overview'] as const,
+  goalVotes: (sessionId: string) => ['session', sessionId, 'goal-votes'] as const,
 };
 
 // ---------------------------------------------------------------- rooms
@@ -231,6 +234,7 @@ export function useRoomRealtime(
       .on('postgres_changes', { event: '*', schema: 'public', table: 'focus_sessions', filter: `room_id=eq.${roomId}` }, () => {
         qc.invalidateQueries({ queryKey: qk.roomState(roomId) });
         qc.invalidateQueries({ queryKey: qk.myRooms });
+        qc.invalidateQueries({ queryKey: qk.weekly(roomId) });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'room_messages', filter: `room_id=eq.${roomId}` }, () =>
         qc.invalidateQueries({ queryKey: qk.messages(roomId) }),
@@ -243,7 +247,10 @@ export function useRoomRealtime(
       );
     if (sessionId) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table: 'focus_participants', filter: `session_id=eq.${sessionId}` }, () =>
-        qc.invalidateQueries({ queryKey: qk.participants(sessionId) }),
+        qc.invalidateQueries({ queryKey: qk.participants(sessionId) }).then(() => qc.invalidateQueries({ queryKey: ['claims'] })),
+      );
+      channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'goal_confirmations', filter: `session_id=eq.${sessionId}` }, () =>
+        qc.invalidateQueries({ queryKey: qk.goalVotes(sessionId) }),
       );
     }
     channel.on('presence', { event: 'sync' }, () => {
@@ -491,19 +498,95 @@ export function useAchievements(userId: string) {
   });
 }
 
-/** This week's focus seconds for the dashboard. */
-export function useWeekFocus(userId: string) {
+
+// ---------------------------------------------------------------- goals
+export interface WeeklyProgress {
+  week_start: string;
+  target_minutes: number | null;
+  minutes: number;
+  /** personal only */
+  sessions?: number;
+  locked_sessions?: number;
+  goals_done?: number;
+  goals_confirmed?: number;
+  /** room only: each member's minutes, most first */
+  members?: { user_id: string; minutes: number }[];
+}
+
+/** This week's server-measured progress: yours, or a room's (pass roomId). */
+export function useWeeklyProgress(roomId?: string | null) {
+  const uid = useUserId();
   return useQuery({
-    queryKey: qk.todayStats(userId),
-    enabled: !!userId,
-    queryFn: async () => {
-      const monday = new Date();
-      monday.setHours(0, 0, 0, 0);
-      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-      const rows = (await unwrap(
-        supabase.from('focus_participants').select('focused_seconds, finalized_at').eq('user_id', userId).gte('finalized_at', monday.toISOString()),
-      )) as { focused_seconds: number }[];
-      return rows.reduce((s, r) => s + r.focused_seconds, 0);
-    },
+    queryKey: qk.weekly(roomId),
+    enabled: !!uid && roomId !== '',
+    queryFn: () => rpc<WeeklyProgress>('weekly_progress', roomId ? { p_room: roomId } : {}),
+  });
+}
+
+export interface GoalVote {
+  session_id: string;
+  user_id: string;
+  voter_id: string;
+  approve: boolean;
+}
+
+/** Confirmations cast in a session (visible to its participants). */
+export function useGoalVotes(sessionId: string | null | undefined) {
+  return useQuery({
+    queryKey: qk.goalVotes(sessionId ?? ''),
+    enabled: !!sessionId,
+    queryFn: async () =>
+      (await unwrap(supabase.from('goal_confirmations').select('session_id, user_id, voter_id, approve').eq('session_id', sessionId!))) as GoalVote[],
+  });
+}
+
+// ---------------------------------------------------------------- friends overview
+export interface FriendOverview {
+  user_id: string;
+  username: string;
+  display_name: string;
+  avatar_path: string | null;
+  current_streak: number;
+  week_minutes: number;
+  studying: boolean;
+  session_ends_at: string | null;
+  /** Only when you can see the room (public, or you're a member). */
+  room_id: string | null;
+  room_name: string | null;
+}
+
+/** Friends with live status and this week's minutes, studying first. */
+export function useFriendsOverview() {
+  const uid = useUserId();
+  return useQuery({
+    queryKey: qk.friendsOverview,
+    enabled: !!uid,
+    refetchInterval: 60_000,
+    queryFn: () => rpc<FriendOverview[]>('friends_overview'),
+  });
+}
+
+export interface PendingClaim {
+  session_id: string;
+  user_id: string;
+  username: string;
+  display_name: string;
+  avatar_path: string | null;
+  objective: string;
+  room_id: string | null;
+  room_name: string | null;
+  closes_at: string;
+  approvals: number;
+  needed: number;
+}
+
+/** Goal claims waiting on your confirmation (all rooms, or one room). */
+export function usePendingClaims(roomId?: string | null) {
+  const uid = useUserId();
+  return useQuery({
+    queryKey: ['claims', roomId ?? 'all'] as const,
+    enabled: !!uid,
+    refetchInterval: 60_000,
+    queryFn: () => rpc<PendingClaim[]>('pending_goal_claims', roomId ? { p_room: roomId } : {}),
   });
 }

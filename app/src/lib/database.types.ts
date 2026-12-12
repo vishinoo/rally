@@ -215,14 +215,14 @@ isOneToOne: false
                   ]
                 },"focus_participants": {
                   Row: {
-                    "clip_frames": number | null,"clip_path": string | null,"completed_goal": boolean | null,"film_opt_in": boolean,"finalized_at": string | null,"focused_seconds": number,"joined_at": string,"left_at": string | null,"lock_broken_at": string | null,"lock_broken_reason": string | null,"objective": string,"phone_away_at": string | null,"phone_away_kept": boolean | null,"phone_away_mode": Database["public"]['Enums']["phone_away_mode"] | null,"reported_at": string | null,"session_id": string,"user_id": string
+                    "clip_frames": number | null,"clip_path": string | null,"completed_goal": boolean | null,"film_opt_in": boolean,"finalized_at": string | null,"focused_seconds": number,"goal_resolved_at": string | null,"goal_status": string | null,"joined_at": string,"left_at": string | null,"lock_blocked_count": number | null,"lock_broken_at": string | null,"lock_broken_reason": string | null,"lock_scope": string | null,"objective": string,"phone_away_at": string | null,"phone_away_kept": boolean | null,"phone_away_mode": Database["public"]['Enums']["phone_away_mode"] | null,"reported_at": string | null,"session_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clip_frames"?: number | null,"clip_path"?: string | null,"completed_goal"?: boolean | null,"film_opt_in"?: boolean,"finalized_at"?: string | null,"focused_seconds"?: number,"joined_at"?: string,"left_at"?: string | null,"lock_broken_at"?: string | null,"lock_broken_reason"?: string | null,"objective"?: string,"phone_away_at"?: string | null,"phone_away_kept"?: boolean | null,"phone_away_mode"?: Database["public"]['Enums']["phone_away_mode"] | null,"reported_at"?: string | null,"session_id": string,"user_id": string
+                    "clip_frames"?: number | null,"clip_path"?: string | null,"completed_goal"?: boolean | null,"film_opt_in"?: boolean,"finalized_at"?: string | null,"focused_seconds"?: number,"goal_resolved_at"?: string | null,"goal_status"?: string | null,"joined_at"?: string,"left_at"?: string | null,"lock_blocked_count"?: number | null,"lock_broken_at"?: string | null,"lock_broken_reason"?: string | null,"lock_scope"?: string | null,"objective"?: string,"phone_away_at"?: string | null,"phone_away_kept"?: boolean | null,"phone_away_mode"?: Database["public"]['Enums']["phone_away_mode"] | null,"reported_at"?: string | null,"session_id": string,"user_id": string
                   }
                   Update: {
-                    "clip_frames"?: number | null,"clip_path"?: string | null,"completed_goal"?: boolean | null,"film_opt_in"?: boolean,"finalized_at"?: string | null,"focused_seconds"?: number,"joined_at"?: string,"left_at"?: string | null,"lock_broken_at"?: string | null,"lock_broken_reason"?: string | null,"objective"?: string,"phone_away_at"?: string | null,"phone_away_kept"?: boolean | null,"phone_away_mode"?: Database["public"]['Enums']["phone_away_mode"] | null,"reported_at"?: string | null,"session_id"?: string,"user_id"?: string
+                    "clip_frames"?: number | null,"clip_path"?: string | null,"completed_goal"?: boolean | null,"film_opt_in"?: boolean,"finalized_at"?: string | null,"focused_seconds"?: number,"goal_resolved_at"?: string | null,"goal_status"?: string | null,"joined_at"?: string,"left_at"?: string | null,"lock_blocked_count"?: number | null,"lock_broken_at"?: string | null,"lock_broken_reason"?: string | null,"lock_scope"?: string | null,"objective"?: string,"phone_away_at"?: string | null,"phone_away_kept"?: boolean | null,"phone_away_mode"?: Database["public"]['Enums']["phone_away_mode"] | null,"reported_at"?: string | null,"session_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -291,6 +291,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"goal_confirmations": {
+                  Row: {
+                    "approve": boolean,"created_at": string,"session_id": string,"user_id": string,"voter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approve": boolean,"created_at"?: string,"session_id": string,"user_id": string,"voter_id": string
+                  }
+                  Update: {
+                    "approve"?: boolean,"created_at"?: string,"session_id"?: string,"user_id"?: string,"voter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goal_confirmations_session_id_user_id_fkey"
+      columns: ["session_id","user_id"]
+isOneToOne: false
+      referencedRelation: "focus_participants"
+      referencedColumns: ["session_id","user_id"]
+    },{
+      foreignKeyName: "goal_confirmations_voter_id_fkey"
+      columns: ["voter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "actor_id": string | null,"created_at": string,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"type": string,"user_id": string
@@ -339,14 +365,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string,"challenges_completed": number,"created_at": string,"current_streak": number,"display_name": string,"id": string,"institution": string | null,"interests": (string)[],"is_admin": boolean,"last_study_date": string | null,"longest_streak": number,"onboarded_at": string | null,"recap_opt_in": boolean,"sessions_completed": number,"timezone": string,"total_focus_seconds": number,"total_points": number,"updated_at": string,"username": string
+                    "avatar_path": string | null,"bio": string,"challenges_completed": number,"created_at": string,"current_streak": number,"display_name": string,"id": string,"institution": string | null,"interests": (string)[],"is_admin": boolean,"last_study_date": string | null,"longest_streak": number,"onboarded_at": string | null,"recap_opt_in": boolean,"sessions_completed": number,"timezone": string,"total_focus_seconds": number,"total_points": number,"updated_at": string,"username": string,"weekly_goal_minutes": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id": string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username": string
+                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id": string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username": string,"weekly_goal_minutes"?: number | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id"?: string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username"?: string
+                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id"?: string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username"?: string,"weekly_goal_minutes"?: number | null
                   }
                   Relationships: [
                     
@@ -483,14 +509,14 @@ isOneToOne: false
                   ]
                 },"rooms": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"default_duration_seconds": number,"description": string,"id": string,"invite_code": string,"name": string,"owner_id": string,"rules": string,"theme": string,"updated_at": string,"visibility": Database["public"]['Enums']["room_visibility"]
+                    "archived_at": string | null,"created_at": string,"default_duration_seconds": number,"description": string,"goal_confirmation": string,"id": string,"invite_code": string,"lock_policy": string,"name": string,"owner_id": string,"rules": string,"theme": string,"updated_at": string,"visibility": Database["public"]['Enums']["room_visibility"],"weekly_goal_minutes": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"default_duration_seconds"?: number,"description"?: string,"id"?: string,"invite_code"?: string,"name": string,"owner_id": string,"rules"?: string,"theme"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["room_visibility"]
+                    "archived_at"?: string | null,"created_at"?: string,"default_duration_seconds"?: number,"description"?: string,"goal_confirmation"?: string,"id"?: string,"invite_code"?: string,"lock_policy"?: string,"name": string,"owner_id": string,"rules"?: string,"theme"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["room_visibility"],"weekly_goal_minutes"?: number | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"default_duration_seconds"?: number,"description"?: string,"id"?: string,"invite_code"?: string,"name"?: string,"owner_id"?: string,"rules"?: string,"theme"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["room_visibility"]
+                    "archived_at"?: string | null,"created_at"?: string,"default_duration_seconds"?: number,"description"?: string,"goal_confirmation"?: string,"id"?: string,"invite_code"?: string,"lock_policy"?: string,"name"?: string,"owner_id"?: string,"rules"?: string,"theme"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["room_visibility"],"weekly_goal_minutes"?: number | null
                   }
                   Relationships: [
                     {
@@ -651,6 +677,9 @@ isOneToOne: false
 "close_due_sessions":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"confirm_goal":
+{ Args: { "p_approve": boolean,"p_session": string,"p_user": string }; Returns: Json
+                           },
 "create_challenge":
 { Args: { "p_category": string,"p_deadline": string,"p_description": string,"p_format": Database["public"]['Enums']["challenge_format"],"p_invitees"?: (string)[],"p_metric": Database["public"]['Enums']["challenge_metric"],"p_reward_points": number,"p_room"?: string,"p_starts_at"?: string,"p_target": number,"p_title": string,"p_verification": Database["public"]['Enums']["verification_method"],"p_vote_threshold"?: number }; Returns: {
               "category_id": string,
@@ -682,14 +711,17 @@ isOneToOne: false
 "created_at": string,
 "default_duration_seconds": number,
 "description": string,
+"goal_confirmation": string,
 "id": string,
 "invite_code": string,
+"lock_policy": string,
 "name": string,
 "owner_id": string,
 "rules": string,
 "theme": string,
 "updated_at": string,
-"visibility": Database["public"]['Enums']["room_visibility"]
+"visibility": Database["public"]['Enums']["room_visibility"],
+"weekly_goal_minutes": number | null
             }
                           SetofOptions: {
         from: "*"
@@ -711,8 +743,16 @@ isOneToOne: false
 "finalize_participant":
 { Args: { "p_session": string,"p_user": string }; Returns: undefined
                            },
+"friends_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_path": string,"current_streak": number,"display_name": string,"room_id": string,"room_name": string,"session_ends_at": string,"studying": boolean,"user_id": string,"username": string,"week_minutes": number
+            }[]
+                           },
 "get_room_state":
 { Args: { "p_room": string }; Returns: Json
+                           },
+"goal_threshold":
+{ Args: { "p_others": number }; Returns: number
                            },
 "grant_achievement":
 { Args: { "p_slug": string,"p_user": string }; Returns: undefined
@@ -735,14 +775,17 @@ isOneToOne: false
 "created_at": string,
 "default_duration_seconds": number,
 "description": string,
+"goal_confirmation": string,
 "id": string,
 "invite_code": string,
+"lock_policy": string,
 "name": string,
 "owner_id": string,
 "rules": string,
 "theme": string,
 "updated_at": string,
-"visibility": Database["public"]['Enums']["room_visibility"]
+"visibility": Database["public"]['Enums']["room_visibility"],
+"weekly_goal_minutes": number | null
             }
                           SetofOptions: {
         from: "*"
@@ -756,14 +799,17 @@ isOneToOne: false
 "created_at": string,
 "default_duration_seconds": number,
 "description": string,
+"goal_confirmation": string,
 "id": string,
 "invite_code": string,
+"lock_policy": string,
 "name": string,
 "owner_id": string,
 "rules": string,
 "theme": string,
 "updated_at": string,
-"visibility": Database["public"]['Enums']["room_visibility"]
+"visibility": Database["public"]['Enums']["room_visibility"],
+"weekly_goal_minutes": number | null
             }
                           SetofOptions: {
         from: "*"
@@ -834,6 +880,11 @@ isOneToOne: false
 "notify":
 { Args: { "p_actor": string,"p_payload"?: Json,"p_type": string,"p_user": string }; Returns: undefined
                            },
+"pending_goal_claims":
+{ Args: { "p_room"?: string }; Returns: {
+              "approvals": number,"avatar_path": string,"closes_at": string,"display_name": string,"needed": number,"objective": string,"room_id": string,"room_name": string,"session_id": string,"user_id": string,"username": string
+            }[]
+                           },
 "recap_manifest":
 { Args: { "p_lockin": string }; Returns: Json
                            },
@@ -860,10 +911,14 @@ isOneToOne: false
 "film_opt_in": boolean,
 "finalized_at": string | null,
 "focused_seconds": number,
+"goal_resolved_at": string | null,
+"goal_status": string | null,
 "joined_at": string,
 "left_at": string | null,
+"lock_blocked_count": number | null,
 "lock_broken_at": string | null,
 "lock_broken_reason": string | null,
+"lock_scope": string | null,
 "objective": string,
 "phone_away_at": string | null,
 "phone_away_kept": boolean | null,
@@ -880,6 +935,12 @@ isOneToOne: false
       } },
 "require_auth":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"resolve_goal":
+{ Args: { "p_session": string,"p_status": string,"p_user": string }; Returns: undefined
+                           },
+"resolve_stale_goal_claims":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "respond_challenge":
 { Args: { "p_accept": boolean,"p_challenge": string }; Returns: undefined
@@ -929,7 +990,7 @@ isOneToOne: false
 { Args: { "p_on": boolean,"p_session": string }; Returns: undefined
                            },
 "set_phone_away":
-{ Args: { "p_mode"?: Database["public"]['Enums']["phone_away_mode"],"p_on": boolean,"p_session": string }; Returns: undefined
+{ Args: { "p_blocked"?: number,"p_mode"?: Database["public"]['Enums']["phone_away_mode"],"p_on": boolean,"p_scope"?: string,"p_session": string }; Returns: undefined
                            },
 "set_room_favourite":
 { Args: { "p_favourite": boolean,"p_room": string }; Returns: undefined
@@ -979,6 +1040,12 @@ isOneToOne: false
       } },
 "track":
 { Args: { "p_name": string,"p_props"?: Json,"p_user": string }; Returns: undefined
+                           },
+"week_start":
+{ Args: { "p_tz": string }; Returns: string
+                           },
+"weekly_progress":
+{ Args: { "p_room"?: string }; Returns: Json
                            }
           }
           Enums: {
