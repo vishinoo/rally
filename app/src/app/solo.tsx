@@ -80,7 +80,7 @@ export default function Solo() {
       myObjective={me?.objective ?? ''}
       phoneAway={phoneAway}
       phoneMode={(me?.phone_away_mode as 'screen_time' | 'honor' | null) ?? null}
-      lockAvailable={Focus.isAvailable()}
+      lockAvailable={Focus.isLockSupported()}
       myLockText={me ? lockLabel({ mode: me.phone_away_mode, scope: me.lock_scope, blocked: me.lock_blocked_count }) : undefined}
       myGoalStatus={(me?.goal_status as GoalStatus | null | undefined) ?? null}
       peerCheck={false}

@@ -29,7 +29,14 @@ final class LockController {
 
   // MARK: authorization
 
+  /// False in builds made without the Family Controls entitlement (RALLY_SCREEN_TIME=off sets
+  /// RallyScreenTimeEnabled = NO in Info.plist). Then no lock can ever be approved.
+  static var isSupported: Bool {
+    (Bundle.main.object(forInfoDictionaryKey: "RallyScreenTimeEnabled") as? Bool) ?? true
+  }
+
   func authorizationStatus() -> String {
+    guard Self.isSupported else { return "unavailable" }
     switch AuthorizationCenter.shared.authorizationStatus {
     case .approved: return "approved"
     case .denied: return "denied"
@@ -40,6 +47,7 @@ final class LockController {
 
   @MainActor
   func requestAuthorization() async -> String {
+    guard Self.isSupported else { return "unavailable" }
     do {
       try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
     } catch {
@@ -54,7 +62,7 @@ final class LockController {
   /// Returns the number of things blocked (block mode) or 0 (allow mode).
   @discardableResult
   func startLock(sessionId: String, endsAtIso: String, roomName: String?, mode: LockMode) throws -> Int {
-    guard AuthorizationCenter.shared.authorizationStatus == .approved else { throw LockError.notAuthorized }
+    guard Self.isSupported, AuthorizationCenter.shared.authorizationStatus == .approved else { throw LockError.notAuthorized }
     guard let endsAt = Self.parseISO(endsAtIso) else { throw LockError.badDate(endsAtIso) }
     guard endsAt > Date() else { throw LockError.alreadyEnded }
     let blocked = mode == .block ? RallyShared.blockedCount() : 0

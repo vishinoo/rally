@@ -16,6 +16,10 @@ public final class RallyFocusModule: Module {
 
     // MARK: lock
 
+    Function("isLockSupported") { () -> Bool in
+      LockController.isSupported
+    }
+
     Function("getAuthorizationStatus") { () -> String in
       LockController.shared.authorizationStatus()
     }

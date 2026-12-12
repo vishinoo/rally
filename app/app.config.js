@@ -8,7 +8,9 @@ module.exports = ({ config }) => {
   const { ['com.apple.developer.family-controls']: _omit, ...entitlements } = config.ios.entitlements ?? {};
   return {
     ...config,
-    ios: { ...config.ios, entitlements },
+    // Baked into the binary so the app knows the lock can't work here (the JS config
+    // can come from a different Metro server than the one this build was made with).
+    ios: { ...config.ios, entitlements, infoPlist: { ...config.ios?.infoPlist, RallyScreenTimeEnabled: false } },
     // The targets plugin is autolinked and runs even when left out of the list,
     // so keep it and give it a pattern that matches no target folder.
     plugins: (config.plugins ?? []).map((p) =>

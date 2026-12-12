@@ -23,7 +23,7 @@ export async function putPhoneAway(opts: {
   roomName: string;
   policy?: LockPolicy | null;
 }): Promise<'screen_time' | 'honor'> {
-  if (Focus.isAvailable()) {
+  if (Focus.isLockSupported()) {
     let status = Focus.getAuthorizationStatus();
     if (status === 'notDetermined') status = await Focus.requestAuthorization();
     if (status === 'approved') {

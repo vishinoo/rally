@@ -191,7 +191,7 @@ export default function RoomScreen() {
         roomName: room.data?.name ?? 'Rally',
         policy,
       });
-      if (mode === 'honor' && Focus.isAvailable()) {
+      if (mode === 'honor' && Focus.isLockSupported()) {
         Alert.alert(
           'Screen Time is off for Rally',
           'Without it Rally can’t lock your apps, so phone-away points aren’t available. Your phone is marked as put down, as a promise to your room. You can turn Screen Time on in Settings › Screen Time.',
@@ -265,7 +265,7 @@ export default function RoomScreen() {
       myObjective={mine?.objective ?? ''}
       phoneAway={phoneAway}
       phoneMode={(mine?.phone_away_mode as 'screen_time' | 'honor' | null) ?? null}
-      lockAvailable={Focus.isAvailable()}
+      lockAvailable={Focus.isLockSupported()}
       lockPolicy={policy}
       myLockText={mine ? lockLabel({ mode: mine.phone_away_mode, scope: mine.lock_scope, blocked: mine.lock_blocked_count }) : undefined}
       myGoalStatus={(mine?.goal_status as GoalStatus | null | undefined) ?? null}

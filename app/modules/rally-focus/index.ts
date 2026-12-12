@@ -106,6 +106,7 @@ export class RallyFocusUnavailableError extends Error {
 // ------------------------------------------------------------------ native binding
 
 interface NativeRallyFocus {
+  isLockSupported(): boolean;
   getAuthorizationStatus(): LockAuthStatus;
   requestAuthorization(): Promise<LockAuthStatus>;
   pickApps(mode: LockMode): Promise<SelectionCounts>;
@@ -137,6 +138,14 @@ export function isAvailable(): boolean {
   return native != null;
 }
 
+/**
+ * True when this build can lock apps. False in Expo Go/web/tests and in builds made without
+ * the Family Controls entitlement (RALLY_SCREEN_TIME=off), where filming still works.
+ */
+export function isLockSupported(): boolean {
+  return native ? native.isLockSupported() : false;
+}
+
 export function getAuthorizationStatus(): LockAuthStatus {
   return native ? native.getAuthorizationStatus() : 'unavailable';
 }
@@ -153,6 +162,7 @@ const NO_SELECTION: SelectionCounts = { apps: 0, categories: 0, webDomains: 0 };
  * While a lock is running, a block list can only grow and the allowed list can't change.
  */
 export async function pickApps(mode: LockMode): Promise<SelectionCounts> {
+  if (!isLockSupported()) throw new Error('The phone lock isn’t available in this build.');
   return need().pickApps(mode);
 }
 

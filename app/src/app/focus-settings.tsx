@@ -123,9 +123,13 @@ export default function FocusSettings() {
 
       {/* phone lock */}
       <SectionHeader title="Phone lock" />
-      {!Focus.isAvailable() ? (
+      {!Focus.isLockSupported() ? (
         <Card>
-          <T color={colors.muted}>The phone lock needs the Rally iPhone app build. In this preview you can still mark your phone as put down.</T>
+          <T color={colors.muted}>
+            {Focus.isAvailable()
+              ? 'This test build doesn’t include the phone lock yet (it needs Apple’s Screen Time approval). You can still mark your phone as put down.'
+              : 'The phone lock needs the Rally iPhone app build. In this preview you can still mark your phone as put down.'}
+          </T>
         </Card>
       ) : auth !== 'approved' ? (
         <Card style={{ gap: 10 }}>

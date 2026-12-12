@@ -174,7 +174,7 @@ export default function Me() {
         <LinkRow
           icon="lock.iphone"
           label="Focus & phone lock"
-          detail={Focus.isAvailable() ? (Focus.getAuthorizationStatus() === 'approved' ? (Focus.getPreferredMode() === 'block' ? 'Block list' : 'Strict') : 'Set up') : undefined}
+          detail={Focus.isLockSupported() ? (Focus.getAuthorizationStatus() === 'approved' ? (Focus.getPreferredMode() === 'block' ? 'Block list' : 'Strict') : 'Set up') : undefined}
           onPress={() => router.push('/focus-settings')}
         />
         <Divider />
