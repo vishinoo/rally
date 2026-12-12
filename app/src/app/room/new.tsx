@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, View } from 'react-native';
 
 import { createRoomSchema, ROOM_THEMES, type CreateRoomInput } from '@/core/schemas';
@@ -13,11 +13,12 @@ import { colors, roomThemes } from '@/ui/theme';
 
 export default function NewRoom() {
   const qc = useQueryClient();
-  const { control, handleSubmit, formState, watch } = useForm<CreateRoomInput>({
+  const { control, handleSubmit, formState } = useForm<CreateRoomInput>({
     resolver: zodResolver(createRoomSchema),
     defaultValues: { name: '', description: '', visibility: 'private', theme: 'library', rules: '' },
   });
-  const theme = watch('theme');
+  const theme = useWatch({ control, name: 'theme' });
+  const name = useWatch({ control, name: 'name' });
 
   const submit = handleSubmit(async (v) => {
     try {
@@ -40,7 +41,7 @@ export default function NewRoom() {
     <Screen edges={['top', 'bottom']}>
       <T v="title" style={{ marginTop: 8 }}>New room</T>
       <View style={{ height: 90, borderRadius: 22, backgroundColor: roomThemes[theme].bg, padding: 16, justifyContent: 'flex-end' }}>
-        <T v="title" color={roomThemes[theme].fg} style={{ fontSize: 26 }}>{watch('name') || 'Your room'}</T>
+        <T v="title" color={roomThemes[theme].fg} style={{ fontSize: 26 }}>{name || 'Your room'}</T>
       </View>
       <Controller control={control} name="name" render={({ field, fieldState }) => <Field label="Name" value={field.value} onChangeText={field.onChange} error={fieldState.error?.message} maxLength={60} />} />
       <Controller control={control} name="description" render={({ field }) => <Field label="Description (optional)" value={field.value} onChangeText={field.onChange} maxLength={280} multiline />} />

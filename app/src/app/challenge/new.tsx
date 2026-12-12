@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Alert, View } from 'react-native';
 
 import {
@@ -30,13 +30,17 @@ const TEMPLATES: { title: string; category: string; metric: CreateChallengeInput
   { title: 'Seven-day study streak', category: 'streaks', metric: 'streak_days', target: 7, format: 'streak', verification: 'self' },
 ];
 
+function deadlineIso(days: number) {
+  return new Date(Date.now() + days * 86_400_000).toISOString();
+}
+
 export default function NewChallenge() {
   const { friend, room } = useLocalSearchParams<{ friend?: string; room?: string }>();
   const qc = useQueryClient();
   const categories = useCategories();
   const friends = useFriendships();
   const rooms = useMyRooms();
-  const { control, handleSubmit, setValue, watch, formState } = useForm<CreateChallengeInput>({
+  const { control, handleSubmit, setValue, formState } = useForm<CreateChallengeInput>({
     resolver: zodResolver(createChallengeSchema) as never,
     defaultValues: {
       title: '',
@@ -53,7 +57,8 @@ export default function NewChallenge() {
       room_id: room ?? null,
     },
   });
-  const v = watch();
+  const v = useWatch({ control });
+  const invitees = useWatch({ control, name: 'invitees' }) ?? [];
 
   const submit = handleSubmit(async (x) => {
     try {
@@ -64,7 +69,7 @@ export default function NewChallenge() {
         p_format: x.format,
         p_metric: x.metric,
         p_target: x.metric === 'manual' ? null : x.target,
-        p_deadline: new Date(Date.now() + x.deadlineDays * 86_400_000).toISOString(),
+        p_deadline: deadlineIso(x.deadlineDays),
         p_reward_points: x.reward_points,
         p_verification: x.verification,
         p_vote_threshold: x.vote_threshold,
@@ -166,8 +171,8 @@ export default function NewChallenge() {
           <Chip
             key={f.id}
             label={nameOf(f)}
-            selected={v.invitees.includes(f.id)}
-            onPress={() => setValue('invitees', v.invitees.includes(f.id) ? v.invitees.filter((x) => x !== f.id) : [...v.invitees, f.id])}
+            selected={invitees.includes(f.id)}
+            onPress={() => setValue('invitees', invitees.includes(f.id) ? invitees.filter((x) => x !== f.id) : [...invitees, f.id], { shouldValidate: formState.isSubmitted })}
           />
         ))}
       </Section>

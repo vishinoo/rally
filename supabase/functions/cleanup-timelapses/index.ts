@@ -21,14 +21,16 @@ Deno.serve(async (req) => {
   if (!rows.length) return Response.json({ deleted: 0 });
 
   let deleted = 0;
+  const failed: string[] = [];
   for (let i = 0; i < rows.length; i += 100) {
     const batch = rows.slice(i, i + 100);
     const { error: rmError } = await supabase.storage.from('timelapses').remove(batch.map((r) => r.clip_path));
     if (rmError) return Response.json({ deleted, error: rmError.message }, { status: 500 });
     for (const r of batch) {
-      await supabase.rpc('clear_clip', { p_session: r.session_id, p_user: r.user_id });
-      deleted++;
+      const { error: clearError } = await supabase.rpc('clear_clip', { p_session: r.session_id, p_user: r.user_id });
+      if (clearError) failed.push(r.clip_path);
+      else deleted++;
     }
   }
-  return Response.json({ deleted });
+  return Response.json({ deleted, failed }, { status: failed.length ? 207 : 200 });
 });
