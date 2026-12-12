@@ -1,0 +1,201 @@
+/**
+ * rally-focus: native iOS features for Rally.
+ *
+ *  - Lock:    Screen Time (FamilyControls + ManagedSettings + DeviceActivity) blocks other apps
+ *             for the length of a focus session. Unlocks itself at endsAt even if Rally is killed.
+ *  - Capture: front-camera timelapse, 1 frame every N seconds, written straight to an mp4.
+ *  - Recap:   on-device split-screen composition of everyone's clips into a 1080x1920 video.
+ *
+ * Everything degrades safely: in Expo Go, on web, on Android or in tests the native module is
+ * absent, isAvailable() is false and every call rejects with RallyFocusUnavailableError.
+ */
+import * as React from 'react';
+import type { ViewProps } from 'react-native';
+import { requireOptionalNativeModule, requireNativeView } from 'expo';
+
+import { recapPlan, type RecapPlan } from './src/layout';
+
+export * from './src/layout';
+
+// ------------------------------------------------------------------ types
+
+export type LockAuthStatus = 'approved' | 'denied' | 'notDetermined' | 'unavailable';
+export type UnlockReason = 'ended' | 'emergency';
+
+export interface StartLockOptions {
+  sessionId: string;
+  /** Server ends_at, already corrected by the client's measured clock offset. ISO 8601. */
+  endsAtIso: string;
+  /** Shown on the shield screen: "Locked in with <roomName>". */
+  roomName?: string;
+}
+
+export interface LockState {
+  locked: boolean;
+  sessionId: string | null;
+  endsAtIso: string | null;
+}
+
+export interface StartCaptureOptions {
+  sessionId: string;
+  /** Seconds between frames. Default 5. */
+  intervalSeconds?: number;
+}
+
+export interface CaptureResult {
+  /** file:// URI of the mp4 segment for this session (720x960, frame i at i/30 s). */
+  fileUri: string;
+  frames: number;
+  /** Frames written as "stepped away" placeholders while Rally was not in the foreground. */
+  awayFrames: number;
+}
+
+export interface RecapTile {
+  name: string;
+  /** Frames in this person's clip (sum of segments, from CaptureResult.frames). */
+  frames: number;
+  /** Local file:// URIs of this person's segments, in session order. */
+  clipUris: string[];
+  goal: string;
+  completedGoal: boolean;
+}
+
+export interface RecapInput {
+  tiles: RecapTile[]; // 1..6
+  /** Opening text, e.g. "Our 5-person Orgo lock-in". */
+  hook: string;
+  /** Total focus time the running clock counts up to. */
+  focusSeconds: number;
+  /** End-card lines, e.g. ["3h 12m · 5 people", "4 sessions · 0 phones touched"]. */
+  endCardLines: string[];
+  /** People in the session who did not film; shown on the end card when > 0. */
+  offCameraCount?: number;
+}
+
+export interface RecapResult {
+  fileUri: string;
+  durationSeconds: number;
+}
+
+export class RallyFocusUnavailableError extends Error {
+  constructor() {
+    super('rally-focus native module is not available (Expo Go, web, Android or tests)');
+    this.name = 'RallyFocusUnavailableError';
+  }
+}
+
+// ------------------------------------------------------------------ native binding
+
+interface NativeRallyFocus {
+  getAuthorizationStatus(): LockAuthStatus;
+  requestAuthorization(): Promise<LockAuthStatus>;
+  pickAllowedApps(): Promise<{ apps: number; categories: number }>;
+  startLock(sessionId: string, endsAtIso: string, roomName: string | null): Promise<void>;
+  stopLock(reason: UnlockReason): Promise<void>;
+  getLockState(): Partial<LockState>;
+  getCameraPermission(): Promise<'granted' | 'denied' | 'undetermined'>;
+  requestCameraPermission(): Promise<'granted' | 'denied' | 'undetermined'>;
+  startCapture(sessionId: string, intervalSeconds: number): Promise<void>;
+  stopCapture(): Promise<CaptureResult>;
+  isCapturing(): boolean;
+  composeRecap(input: RecapInput, plan: RecapPlan): Promise<RecapResult>;
+}
+
+const native = requireOptionalNativeModule<NativeRallyFocus>('RallyFocus');
+
+function need(): NativeRallyFocus {
+  if (!native) throw new RallyFocusUnavailableError();
+  return native;
+}
+
+// ------------------------------------------------------------------ lock
+
+/** True only in an iOS build that includes this module (dev build / TestFlight / App Store). */
+export function isAvailable(): boolean {
+  return native != null;
+}
+
+export function getAuthorizationStatus(): LockAuthStatus {
+  return native ? native.getAuthorizationStatus() : 'unavailable';
+}
+
+/** Shows the system Screen Time prompt (Face ID / passcode). Safe to call again; returns current status. */
+export async function requestAuthorization(): Promise<LockAuthStatus> {
+  return native ? native.requestAuthorization() : 'unavailable';
+}
+
+/** Presents Apple's app picker so the user can choose apps that stay usable while locked. */
+export async function pickAllowedApps(): Promise<{ apps: number; categories: number }> {
+  return need().pickAllowedApps();
+}
+
+/**
+ * Blocks every app except Rally, Phone and the user's allowed apps until endsAtIso.
+ * A system extension removes the block at endsAtIso even if Rally is not running.
+ * Rejects if not authorized. Sessions shorter than 15 minutes still lock, but only
+ * Rally itself (in the foreground) can unlock them on time.
+ */
+export async function startLock(opts: StartLockOptions): Promise<void> {
+  return need().startLock(opts.sessionId, opts.endsAtIso, opts.roomName ?? null);
+}
+
+/** Removes the block. Use 'emergency' for the 3-second-hold unlock (the app reports it to the room). */
+export async function stopLock(reason: UnlockReason = 'ended'): Promise<void> {
+  return need().stopLock(reason);
+}
+
+export function getLockState(): LockState {
+  const s = native?.getLockState() ?? {};
+  return { locked: s.locked ?? false, sessionId: s.sessionId ?? null, endsAtIso: s.endsAtIso ?? null };
+}
+
+// ------------------------------------------------------------------ capture
+
+export async function getCameraPermission() {
+  return native ? native.getCameraPermission() : ('denied' as const);
+}
+
+export async function requestCameraPermission() {
+  return native ? native.requestCameraPermission() : ('denied' as const);
+}
+
+/**
+ * Starts the front-camera timelapse for this session. Keeps the screen awake.
+ * While Rally is backgrounded the camera stops; on return, the gap is filled with
+ * "stepped away" frames so the clip stays in sync with the session clock.
+ */
+export async function startCapture(opts: StartCaptureOptions): Promise<void> {
+  return need().startCapture(opts.sessionId, opts.intervalSeconds ?? 5);
+}
+
+/** Finishes the mp4 for the current session. Upload it to timelapses/<session>/<user>/clip.mp4. */
+export async function stopCapture(): Promise<CaptureResult> {
+  return need().stopCapture();
+}
+
+export function isCapturing(): boolean {
+  return native ? native.isCapturing() : false;
+}
+
+// ------------------------------------------------------------------ recap
+
+/** Builds the 1080x1920 split-screen recap on this device. Clips must be local files. */
+export async function composeRecap(input: RecapInput): Promise<RecapResult> {
+  if (input.tiles.length < 1 || input.tiles.length > 6) {
+    throw new Error('composeRecap: 1 to 6 tiles');
+  }
+  const longest = Math.max(...input.tiles.map((t) => t.frames));
+  return need().composeRecap(input, recapPlan(input.tiles.length, longest, input.focusSeconds));
+}
+
+// ------------------------------------------------------------------ camera preview view
+
+/** Live front-camera preview for the framing step and Film mode. Renders nothing when unavailable. */
+export function CameraPreview(props: ViewProps & { mirrored?: boolean }) {
+  if (!NativePreview) return null;
+  return React.createElement(NativePreview, props);
+}
+
+const NativePreview: React.ComponentType<ViewProps & { mirrored?: boolean }> | null = native
+  ? requireNativeView('RallyFocus')
+  : null;

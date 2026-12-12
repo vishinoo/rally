@@ -41,5 +41,8 @@ These are design prototypes with made-up people. Every screen is clickable on th
 | `docs/` | The GitHub Pages site: landing page, clickable screens and screenshots |
 | `docs/screens/dc-lite.js` | A small renderer that runs the screen prototypes as plain static pages |
 | `design/` | The original design files the site was built from |
+| `app/` | The iPhone app (Expo + React Native) |
+| `supabase/` | Database schema, security rules, server logic, tests and Edge Functions |
+| `web/` | Invite links, password reset and admin analytics (Next.js on Vercel) |
 
-**Status:** the iPhone app (Expo + Supabase) is in development and will be added here.
+**Status:** the app is built but hasn't been tested on an iPhone yet. See [DEVELOPMENT.md](DEVELOPMENT.md) for setup, deployment, and a list of what's done and what isn't.

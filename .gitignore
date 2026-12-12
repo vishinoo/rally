@@ -5,3 +5,7 @@ node_modules/
 !.env.example
 .DS_Store
 *.log
+
+# Supabase local state (contains local secrets)
+supabase/.temp/
+supabase/.branches/

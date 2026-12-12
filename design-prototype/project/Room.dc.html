@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rally — live room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4F1EA;text-decoration:none}
+input::placeholder{color:#7C7A72}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1480px; box-sizing: border-box; background: #1C1D1B; color: #F4F1EA; font-family: Inter, system-ui, sans-serif; padding: 60px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 14px; background: #26272A; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <div style="flex: 1; min-width: 0">
+      <div style="font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.1">The Late Library</div>
+      <div style="font-size: 12px; color: #9A988F">Private · 6 here · <span style="color: #B8864B">Demo</span></div>
+    </div>
+    <button type="button" aria-label="Invite friends" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: #26272A; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6"></path></svg></button>
+  </div>
+
+  <div style="background: #232421; border-radius: 28px; padding: 28px 20px 24px; text-align: center">
+    <sc-if value="{{ inFocus }}" hint-placeholder-val="{{ true }}">
+      <div style="display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: #B9D0BE; background: #2C3A2F; padding: 6px 12px; border-radius: 999px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8FBF9A"></span>Focus 2 of 4 · 25 min</div>
+      <div style="font-family: 'Instrument Serif', serif; font-size: 104px; line-height: 1; margin: 18px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -1px">{{ clock }}</div>
+      <div style="height: 4px; background: #33342F; border-radius: 4px; margin: 18px 12px 0; overflow: hidden"><div style="width: {{ pct }}; height: 100%; background: #B8864B"></div></div>
+      <div style="font-size: 12px; color: #7C7A72; margin-top: 10px">Break together when this hits zero</div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px">
+        <button type="button" onClick="{{ togglePhone }}" style="font: inherit; font-size: 16px; font-weight: 600; height: 52px; color: #1C1D1B; background: {{ phoneBg }}; border: 0; border-radius: 16px; cursor: pointer">{{ phoneLabel }}</button>
+        <button type="button" onClick="{{ endNow }}" style="font: inherit; font-size: 15px; height: 48px; color: #F4F1EA; background: #2E2F2B; border: 0; border-radius: 16px; cursor: pointer">Skip to break (demo only)</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ inBreak }}" hint-placeholder-val="{{ false }}">
+      <div style="display: inline-flex; font-size: 12px; color: #1C1D1B; background: #E9D9B8; padding: 6px 12px; border-radius: 999px">Break · 4:48 left</div>
+      <div style="font-family: 'Instrument Serif', serif; font-size: 46px; line-height: 1.05; margin: 16px 0 8px">Nice work, everyone.</div>
+      <div style="font-size: 14px; color: #9A988F">4 of 6 finished the session</div>
+      <div style="text-align: left; background: #1C1D1B; border-radius: 18px; padding: 16px; margin-top: 18px">
+        <div style="font-size: 13px; color: #9A988F">Did you keep your phone away?</div>
+        <div style="display: flex; gap: 8px; margin-top: 10px"><button type="button" style="flex: 1; font: inherit; font-size: 14px; height: 44px; border: 0; border-radius: 12px; background: #B9D0BE; color: #1C1D1B; cursor: pointer">Yes · +15</button><button type="button" style="flex: 1; font: inherit; font-size: 14px; height: 44px; border: 0; border-radius: 12px; background: #2E2F2B; color: #F4F1EA; cursor: pointer">I slipped</button></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
+        <button type="button" style="font: inherit; font-size: 16px; font-weight: 600; height: 52px; color: #1C1D1B; background: #F4F1EA; border: 0; border-radius: 16px; cursor: pointer">I finished my goal · +50</button>
+        <button type="button" onClick="{{ restart }}" style="font: inherit; font-size: 15px; height: 48px; color: #F4F1EA; background: #3F5A47; border: 0; border-radius: 16px; cursor: pointer">Start next session together</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="background: #232421; border-radius: 22px; padding: 16px">
+    <label for="obj" style="font-size: 12px; color: #9A988F">Your goal this session</label>
+    <div style="display: flex; gap: 8px; margin-top: 8px">
+      <input id="obj" value="Problems 7.12 – 7.20" style="flex: 1; min-width: 0; font: inherit; font-size: 15px; color: #F4F1EA; background: #1C1D1B; border: 1px solid #33342F; border-radius: 12px; padding: 12px">
+      <button type="button" aria-label="Mark goal done" style="width: 46px; border: 0; border-radius: 12px; background: #B9D0BE; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1D1B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></button>
+    </div>
+  </div>
+
+  <div style="font-size: 13px; color: #9A988F; margin: 6px 4px 0">In the room</div>
+  <div style="background: #232421; border-radius: 22px; padding: 6px 16px">
+    <sc-for list="{{ people }}" as="p" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: {{ p.rule }}">
+        <div style="position: relative; flex: none; width: 40px; height: 40px; border-radius: 999px; background: {{ p.color }}; color: #1C1D1B; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">{{ p.initials }}<span style="position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 999px; background: {{ p.dot }}; box-shadow: 0 0 0 3px #232421"></span></div>
+        <div style="flex: 1; min-width: 0">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 500">{{ p.name }}</span><span style="font-size: 12px; color: {{ p.statusColor }}">{{ p.status }}</span></div>
+          <div style="font-size: 13px; color: #9A988F; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.goal }}</div>
+          <div style="height: 3px; background: #33342F; border-radius: 3px; margin-top: 8px; overflow: hidden"><div style="width: {{ p.progress }}; height: 100%; background: #8FA597"></div></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="font-size: 13px; color: #9A988F; margin: 6px 4px 0">Activity</div>
+  <div style="background: #232421; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.4">
+    <div><span>Theo</span> <span style="color: #9A988F">put his phone away · 2m</span></div>
+    <div><span>Priya</span> <span style="color: #9A988F">"halfway through the flashcards" · 5m</span></div>
+    <div><span>Lena</span> <span style="color: #9A988F">joined mid-session · 7m</span></div>
+    <div style="display: flex; gap: 8px; margin-top: 4px">
+      <label for="st" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Status update</label>
+      <input id="st" placeholder="Quick update…" style="flex: 1; min-width: 0; font: inherit; font-size: 14px; color: #F4F1EA; background: #1C1D1B; border: 1px solid #33342F; border-radius: 12px; padding: 12px">
+      <button type="button" aria-label="Send update" style="width: 46px; border: 0; border-radius: 12px; background: #3F5A47; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1480}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { startedAt: Date.now() - (9 * 60 + 18) * 1000, durationMs: 25 * 60 * 1000, phoneAway: false, forceBreak: false, now: Date.now() };
+  }
+  componentDidMount() { this.t = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state;
+    const left = Math.max(0, s.startedAt + s.durationMs - s.now);
+    const inBreak = s.forceBreak || left === 0;
+    const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+    const rows = [
+      ['You', 'YO', '#E9D9B8', '#8FBF9A', s.phoneAway ? 'Phone away' : 'Studying', '#B9D0BE', 'Problems 7.12 – 7.20', '40%'],
+      ['Maya', 'MA', '#C9B79C', '#8FBF9A', 'Studying', '#B9D0BE', 'Ch. 7 problem set', '60%'],
+      ['Theo', 'TH', '#8FA597', '#8FBF9A', 'Phone away', '#B9D0BE', 'Lab report draft', '35%'],
+      ['Priya', 'PR', '#B5A3C2', '#E0B067', 'On a break', '#E0B067', 'Flashcards, 40 of 120', '33%'],
+      ['Jonah', 'JO', '#D8A48A', '#6E6C64', 'Away', '#9A988F', 'Reading, pp. 112–140', '20%'],
+      ['Lena', 'LE', '#A9B8C9', '#9CB7D9', 'Finished', '#9CB7D9', 'Essay outline', '100%']
+    ];
+    const people = rows.map((r, i) => ({ name: r[0], initials: r[1], color: r[2], dot: r[3], status: r[4], statusColor: r[5], goal: r[6], progress: r[7], rule: i < rows.length - 1 ? '1px solid #2E2F2B' : '0' }));
+    return {
+      clock: String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'),
+      pct: Math.round(100 * (1 - left / s.durationMs)) + '%',
+      inBreak, inFocus: !inBreak, people,
+      phoneLabel: s.phoneAway ? 'Phone away · committed' : 'Put my phone away',
+      phoneBg: s.phoneAway ? '#B9D0BE' : '#F4F1EA',
+      togglePhone: () => this.setState({ phoneAway: !s.phoneAway }),
+      endNow: () => this.setState({ forceBreak: true }),
+      restart: () => this.setState({ forceBreak: false, startedAt: Date.now() })
+    };
+  }
+}
+</script>
+</body>
+</html>
