@@ -20,6 +20,9 @@ I still wanted to study with my friends. I just wanted us to actually get work d
 2. **Say what you're working on.** Everyone sets a goal for the session, so the group can see it.
 3. **Focus on one clock.** One countdown for 25, 50 or 90 minutes. Phones go away. Breaks happen together.
 4. **Check in and earn.** Report what you finished, earn points, and climb the group leaderboard. Challenges are settled by a group vote. Points have no cash value.
+5. **Post the recap.** Every lock-in ends with a split-screen timelapse of everyone in the room, hours compressed into about 15 seconds, ending on each person's finished goal. It's built on your phone and ready for TikTok.
+
+**Phone Away is a real lock.** During a session, Rally uses Apple's Screen Time API to block every other app until the session ends, even if Rally is closed. Calls always work, and an emergency unlock exists, but the room sees it.
 
 ## Screens
 
