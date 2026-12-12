@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import * as Focus from '../../modules/rally-focus';
+import { lockLabel, type GoalStatus } from '@/core/goals';
 import { clockOffsetMs, focusProgress, formatClock, phaseOf, remainingMs, serverNow } from '@/core/timer';
 import { emergencyUnlock, putPhoneAway, releaseLockFor } from '@/features/lock';
 import { RoomView } from '@/features/room-view';
@@ -80,6 +81,9 @@ export default function Solo() {
       phoneAway={phoneAway}
       phoneMode={(me?.phone_away_mode as 'screen_time' | 'honor' | null) ?? null}
       lockAvailable={Focus.isAvailable()}
+      myLockText={me ? lockLabel({ mode: me.phone_away_mode, scope: me.lock_scope, blocked: me.lock_blocked_count }) : undefined}
+      myGoalStatus={(me?.goal_status as GoalStatus | null | undefined) ?? null}
+      peerCheck={false}
       reported={!!me?.reported_at}
       people={[
         {
@@ -90,6 +94,8 @@ export default function Solo() {
           goal: me?.objective ?? '',
           phoneAway,
           completedGoal: me?.completed_goal ?? null,
+          goalStatus: (me?.goal_status as GoalStatus | null | undefined) ?? null,
+          lockText: me ? lockLabel({ mode: me.phone_away_mode, scope: me.lock_scope, blocked: me.lock_blocked_count }) : '',
           isMe: true,
         },
       ]}

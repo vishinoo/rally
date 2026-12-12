@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { goalCounts, type GoalStatus, type LockPolicy } from '@/core/goals';
 import { DURATION_PRESETS, formatDuration, type Phase } from '@/core/timer';
 import { Avatar, Button, Card, Chip, DemoBadge, Pill, ProgressBar, Row, T } from '@/ui/kit';
 import { colors, fonts, statusStyle, type PresenceStatus } from '@/ui/theme';
@@ -15,7 +16,21 @@ export interface RoomPerson {
   goal: string;
   phoneAway: boolean;
   completedGoal: boolean | null;
+  /** Server goal state; null when they haven't claimed. */
+  goalStatus?: GoalStatus | null;
+  /** "4 apps locked", "Everything locked", "Phone down". */
+  lockText?: string;
   isMe: boolean;
+}
+
+/** A goal someone claimed that you can confirm (you were in that session). */
+export interface RoomClaim {
+  sessionId: string;
+  userId: string;
+  name: string;
+  objective: string;
+  approvals: number;
+  needed: number;
 }
 
 export interface RoomLine {
@@ -41,6 +56,19 @@ export interface RoomViewProps {
   /** 'screen_time' = real lock, 'honor' = phone down (not locked), null = not set */
   phoneMode: 'screen_time' | 'honor' | null;
   lockAvailable: boolean;
+  /** 'strict' rooms lock everything except allowed apps. */
+  lockPolicy?: LockPolicy;
+  /** What your lock blocks, shown while it runs. */
+  myLockText?: string;
+  /** Your claim's state after checking in. */
+  myGoalStatus?: GoalStatus | null;
+  /** e.g. "1 of 2 confirmations" while pending. */
+  myClaimProgress?: string;
+  /** "Yes" will need the others to confirm (room set to peer, others present). */
+  peerCheck?: boolean;
+  claims?: RoomClaim[];
+  onConfirmGoal?: (sessionId: string, userId: string, approve: boolean) => void;
+  weekly?: { label: string; fraction: number; hasTarget: boolean };
   film?: { available: boolean; on: boolean; preview?: React.ReactNode };
   canMakeRecap?: boolean;
   reported: boolean;
@@ -87,7 +115,19 @@ export function RoomView(p: RoomViewProps) {
 
   const customSeconds = Math.round(Number(custom) * 60);
   const customValid = Number.isFinite(customSeconds) && customSeconds >= 60 && customSeconds <= 14400;
-  const finishers = p.people.filter((x) => x.completedGoal);
+  const finishers = p.people.filter((x) => (x.goalStatus !== undefined ? goalCounts(x.goalStatus) : x.completedGoal));
+  const goalMark = (x: RoomPerson) =>
+    x.goalStatus === 'pending' ? '… ' : x.goalStatus === 'disputed' ? '✕ ' : (x.goalStatus !== undefined ? goalCounts(x.goalStatus) : x.completedGoal) ? '✓ ' : '';
+  const myResult = (() => {
+    switch (p.myGoalStatus) {
+      case 'pending': return `Waiting for your room to confirm${p.myClaimProgress ? ` · ${p.myClaimProgress}` : ''}.`;
+      case 'confirmed': return 'Your room confirmed your goal. +30 points.';
+      case 'unverified': return 'Nobody answered in time. +15 points.';
+      case 'disputed': return 'Your room didn’t confirm this one. No goal points.';
+      case 'self': return 'Checked in. +10 points.';
+      default: return 'Checked in. Points are on your profile.';
+    }
+  })();
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.night }}>
@@ -130,7 +170,7 @@ export function RoomView(p: RoomViewProps) {
                     <>
                       {p.phoneAway && p.phoneMode === 'screen_time' ? (
                         <>
-                          <Pill label="Other apps are locked until the break" bg="#2C3A2F" fg={colors.sage} />
+                          <Pill label={`${p.myLockText ?? 'Other apps locked'} until the break`} bg="#2C3A2F" fg={colors.sage} />
                           <Button
                             title="Hold 3s for emergency unlock"
                             kind="nightGhost"
@@ -146,7 +186,9 @@ export function RoomView(p: RoomViewProps) {
                             p.phoneAway
                               ? 'Phone down · not locked'
                               : p.lockAvailable
-                                ? 'Lock my other apps'
+                                ? p.lockPolicy === 'strict'
+                                  ? 'Lock everything (strict room)'
+                                  : 'Lock my distracting apps'
                                 : 'Put my phone down'
                           }
                           kind="light"
@@ -188,6 +230,11 @@ export function RoomView(p: RoomViewProps) {
                       <Choice label="Yes" on={goalAnswer === true} onPress={() => setGoalAnswer(true)} />
                       <Choice label="Not yet" on={goalAnswer === false} onPress={() => setGoalAnswer(false)} />
                     </Row>
+                    {goalAnswer === true ? (
+                      <T v="caption" color={colors.faint}>
+                        {p.peerCheck ? 'The others in this session will confirm it. Confirmed goals earn 30 points.' : 'Self check-in: 10 points.'}
+                      </T>
+                    ) : null}
                     {p.phoneMode === 'screen_time' ? (
                       <T v="caption" color={colors.faint}>Your phone lock is checked automatically.</T>
                     ) : null}
@@ -200,7 +247,7 @@ export function RoomView(p: RoomViewProps) {
                     />
                   </View>
                 ) : p.reported ? (
-                  <T v="caption" color={colors.sage} style={{ marginTop: 12 }}>Checked in. Points are on your profile.</T>
+                  <T v="caption" color={p.myGoalStatus === 'disputed' ? colors.onBreak : colors.sage} style={{ marginTop: 12, textAlign: 'center' }}>{myResult}</T>
                 ) : null}
                 <Button title="Start next session together" kind="forest" loading={p.busy} style={{ alignSelf: 'stretch', marginTop: 12 }} onPress={p.onStartNext} />
                 {p.canMakeRecap && p.onMakeRecap ? (
@@ -242,6 +289,36 @@ export function RoomView(p: RoomViewProps) {
             )}
           </Card>
 
+          {/* room's week */}
+          {p.weekly ? (
+            <View style={{ gap: 6, paddingHorizontal: 4 }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T v="caption" color={colors.nightMuted}>{p.weekly.hasTarget ? 'Room goal this week' : 'This week'}</T>
+                <T v="caption" color={colors.nightText}>{p.weekly.label}</T>
+              </Row>
+              {p.weekly.hasTarget ? <ProgressBar value={p.weekly.fraction} color={colors.sage} track={colors.nightLine} height={4} /> : null}
+            </View>
+          ) : null}
+
+          {/* goals waiting on me */}
+          {p.claims?.length && p.onConfirmGoal ? (
+            <Card tone="night" style={{ gap: 12 }}>
+              <T v="caption" color={colors.nightMuted}>You were there. Did they finish?</T>
+              {p.claims.map((c) => (
+                <View key={`${c.sessionId}:${c.userId}`} style={{ gap: 8 }}>
+                  <T color={colors.nightText} style={{ fontSize: 14 }}>
+                    <T v="label" color={colors.nightText} style={{ fontSize: 14 }}>{c.name}</T> says they finished “{c.objective || 'their goal'}”
+                  </T>
+                  <Row gap={8}>
+                    <Button title="Confirm" kind="light" style={{ flex: 1, minHeight: 40 }} disabled={p.busy} onPress={() => p.onConfirmGoal!(c.sessionId, c.userId, true)} />
+                    <Button title="Not really" kind="nightGhost" style={{ flex: 1, minHeight: 40 }} disabled={p.busy} onPress={() => p.onConfirmGoal!(c.sessionId, c.userId, false)} />
+                  </Row>
+                  <T v="caption" color={colors.faint}>{c.approvals} of {c.needed} confirmations</T>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
           {/* my objective */}
           <Card tone="night">
             <T v="caption" color={colors.nightMuted}>Your goal this session</T>
@@ -275,11 +352,11 @@ export function RoomView(p: RoomViewProps) {
                   <Row style={{ justifyContent: 'space-between' }}>
                     <T v="label" color={colors.nightText}>{x.isMe ? 'You' : x.name}</T>
                     <T v="caption" color={statusStyle[x.status].text}>
-                      {x.phoneAway && x.status === 'studying' ? 'Phone away' : statusStyle[x.status].label}
+                      {x.phoneAway && x.status === 'studying' ? x.lockText || 'Phone away' : statusStyle[x.status].label}
                     </T>
                   </Row>
                   <T v="caption" color={colors.nightMuted} numberOfLines={1}>
-                    {x.completedGoal ? '✓ ' : ''}{x.goal || 'No goal set'}
+                    {goalMark(x)}{x.goal || 'No goal set'}
                   </T>
                 </View>
               </View>

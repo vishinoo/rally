@@ -5,6 +5,7 @@ import { Alert, AppState, Share, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import * as Focus from '../../../modules/rally-focus';
+import { goalThreshold, lockLabel, needsPeerConfirmation, weekProgress, type GoalConfirmation, type GoalStatus, type LockPolicy } from '@/core/goals';
 import { focusProgress, formatClock, phaseOf, remainingMs, serverNow } from '@/core/timer';
 import { activityText, timeAgo } from '@/features/activity';
 import { emergencyUnlock as unlockNow, putPhoneAway, releaseLockFor } from '@/features/lock';
@@ -13,13 +14,16 @@ import { useUserId } from '@/lib/auth';
 import { inviteUrl } from '@/lib/links';
 import {
   qk,
+  useGoalVotes,
   useParticipants,
+  usePendingClaims,
   useRoom,
   useRoomActivity,
   useRoomMembers,
   useRoomMessages,
   useRoomRealtime,
   useRoomState,
+  useWeeklyProgress,
   type PresenceState,
 } from '@/lib/queries';
 import { rpc, supabase } from '@/lib/supabase';
@@ -40,6 +44,9 @@ export default function RoomScreen() {
   const participants = useParticipants(session?.id);
   const messages = useRoomMessages(id);
   const activity = useRoomActivity(id);
+  const votes = useGoalVotes(session?.id);
+  const claims = usePendingClaims(id);
+  const week = useWeeklyProgress(id);
   const deviceNow = useNow(1000);
   const now = serverNow(deviceNow, offset);
   const [online, setOnline] = useState<PresenceState[]>([]);
@@ -132,6 +139,8 @@ export default function RoomScreen() {
           goal: part?.objective ?? '',
           phoneAway: !!part?.phone_away_at && !part.lock_broken_at,
           completedGoal: part?.completed_goal ?? null,
+          goalStatus: (part?.goal_status as GoalStatus | null | undefined) ?? null,
+          lockText: part ? lockLabel({ mode: part.phone_away_mode, scope: part.lock_scope, blocked: part.lock_blocked_count }) : '',
           isMe: m.user_id === uid,
         };
       })
@@ -144,6 +153,11 @@ export default function RoomScreen() {
     return [...msgs, ...acts].sort((a, b) => b.at.localeCompare(a.at)).map((l) => ({ ...l, ago: timeAgo(l.at, deviceNow) }));
   })();
 
+  const policy = (room.data?.lock_policy as LockPolicy | undefined) ?? 'any';
+  const othersInSession = (participants.data?.length ?? 1) - (mine ? 1 : 0);
+  const myApprovals = (votes.data ?? []).filter((v) => v.user_id === uid && v.approve).length;
+  const roomWeek = week.data ? weekProgress(week.data.minutes, week.data.target_minutes) : null;
+
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     try {
@@ -151,6 +165,8 @@ export default function RoomScreen() {
       await Promise.all([
         qc.invalidateQueries({ queryKey: qk.roomState(id) }),
         session ? qc.invalidateQueries({ queryKey: qk.participants(session.id) }) : null,
+        session ? qc.invalidateQueries({ queryKey: qk.goalVotes(session.id) }) : null,
+        qc.invalidateQueries({ queryKey: ['claims'] }),
       ]);
     } catch (e) {
       Alert.alert('Something went wrong', (e as Error).message);
@@ -169,7 +185,12 @@ export default function RoomScreen() {
       return run(() => rpc('set_phone_away', { p_session: session.id, p_on: false, p_mode: 'honor' }));
     }
     return run(async () => {
-      const mode = await putPhoneAway({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString(), roomName: room.data?.name ?? 'Rally' });
+      const mode = await putPhoneAway({
+        sessionId: session.id,
+        endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString(),
+        roomName: room.data?.name ?? 'Rally',
+        policy,
+      });
       if (mode === 'honor' && Focus.isAvailable()) {
         Alert.alert(
           'Screen Time is off for Rally',
@@ -245,6 +266,21 @@ export default function RoomScreen() {
       phoneAway={phoneAway}
       phoneMode={(mine?.phone_away_mode as 'screen_time' | 'honor' | null) ?? null}
       lockAvailable={Focus.isAvailable()}
+      lockPolicy={policy}
+      myLockText={mine ? lockLabel({ mode: mine.phone_away_mode, scope: mine.lock_scope, blocked: mine.lock_blocked_count }) : undefined}
+      myGoalStatus={(mine?.goal_status as GoalStatus | null | undefined) ?? null}
+      myClaimProgress={mine?.goal_status === 'pending' ? `${myApprovals} of ${goalThreshold(othersInSession)} confirmations` : undefined}
+      peerCheck={needsPeerConfirmation({ inRoom: true, othersInSession, confirmation: (room.data.goal_confirmation as GoalConfirmation) ?? 'peer' })}
+      claims={(claims.data ?? []).map((c) => ({
+        sessionId: c.session_id,
+        userId: c.user_id,
+        name: c.display_name?.trim() || c.username,
+        objective: c.objective,
+        approvals: c.approvals,
+        needed: c.needed,
+      }))}
+      onConfirmGoal={(sid, userId, approve) => run(() => rpc('confirm_goal', { p_session: sid, p_user: userId, p_approve: approve }))}
+      weekly={roomWeek ? { label: roomWeek.label, fraction: roomWeek.fraction, hasTarget: !!week.data?.target_minutes } : undefined}
       film={{ available: Focus.isAvailable(), on: filming, preview: <Focus.CameraPreview mirrored style={{ height: 180, borderRadius: 18, overflow: 'hidden', marginVertical: 4 }} /> }}
       canMakeRecap={Focus.isAvailable() && !!session && !!participants.data?.some((p) => p.clip_path)}
       reported={!!mine?.reported_at}
