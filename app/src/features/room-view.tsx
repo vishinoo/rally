@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -62,6 +62,8 @@ export interface RoomViewProps {
   onReport: (completedGoal: boolean, phoneKept: boolean | null) => void;
   onStartNext: () => void;
   onSend: (text: string) => void;
+  /** Solo sessions have no one to talk to. */
+  hideChat?: boolean;
   onEndSoon?: () => void; // demo only
 }
 
@@ -72,12 +74,16 @@ export function RoomView(p: RoomViewProps) {
   const [custom, setCustom] = useState('');
   const [goalAnswer, setGoalAnswer] = useState<boolean | null>(null);
 
-  useEffect(() => setObjective(p.myObjective), [p.myObjective]);
-  useEffect(() => {
-    if (p.phase !== 'break') {
-      setGoalAnswer(null);
-    }
-  }, [p.phase]);
+  const [seenObjective, setSeenObjective] = useState(p.myObjective);
+  if (seenObjective !== p.myObjective) {
+    setSeenObjective(p.myObjective);
+    setObjective(p.myObjective);
+  }
+  const [seenPhase, setSeenPhase] = useState(p.phase);
+  if (seenPhase !== p.phase) {
+    setSeenPhase(p.phase);
+    if (p.phase !== 'break') setGoalAnswer(null);
+  }
 
   const customSeconds = Math.round(Number(custom) * 60);
   const customValid = Number.isFinite(customSeconds) && customSeconds >= 60 && customSeconds <= 14400;
@@ -281,9 +287,11 @@ export function RoomView(p: RoomViewProps) {
           </Card>
 
           {/* activity + status updates */}
+          {p.hideChat ? null : (
+            <>
           <T v="caption" color={colors.nightMuted} style={{ marginLeft: 4 }}>{p.phase === 'break' ? 'Break chat' : 'Activity'}</T>
           <Card tone="night" style={{ gap: 12 }}>
-            {p.lines.length === 0 ? <T v="caption" color={colors.nightMuted}>Nothing yet. Say what you're working on.</T> : null}
+            {p.lines.length === 0 ? <T v="caption" color={colors.nightMuted}>Nothing yet. Say what you’re working on.</T> : null}
             {p.lines.slice(0, 12).map((l) => (
               <T key={l.id} color={colors.nightSoft} style={{ fontSize: 14 }}>
                 <T v="label" color={colors.nightText} style={{ fontSize: 14 }}>{l.who}</T> {l.text} <T v="caption" color={colors.faint}>· {l.ago}</T>
@@ -312,9 +320,11 @@ export function RoomView(p: RoomViewProps) {
               />
             </Row>
           </Card>
+            </>
+          )}
           {p.durationSeconds && p.phase === 'focus' ? (
             <T v="caption" color={colors.faint} style={{ textAlign: 'center' }}>
-              Sessions count when you're here for at least {formatDuration(p.durationSeconds / 2)}.
+              Sessions count when you’re here for at least {formatDuration(p.durationSeconds / 2)}.
             </T>
           ) : null}
         </ScrollView>

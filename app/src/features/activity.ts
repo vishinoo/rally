@@ -17,6 +17,8 @@ export function activityText(a: Pick<ActivityEvent, 'type' | 'payload'>): string
       return `finished a session with ${p.participants ?? 'the'} ${Number(p.participants) === 1 ? 'person' : 'people'}`;
     case 'phone_away':
       return 'put their phone away';
+    case 'lock_broken':
+      return p.reason === 'emergency_unlock' ? 'used an emergency unlock' : 'turned off their phone lock';
     case 'goal_completed':
       return p.objective ? `finished “${p.objective}”` : 'finished their goal';
     case 'challenge_created':

@@ -97,6 +97,8 @@ export default function RoomScreen() {
     [uid],
   );
   useEffect(() => {
+    // finishClip only sets state after awaiting the native recorder.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session && phase !== 'focus' && filming) finishClip(session.id);
   }, [phase, session, filming, finishClip]);
 
@@ -104,7 +106,7 @@ export default function RoomScreen() {
   const me = useMemo<PresenceState | null>(() => (uid ? { user_id: uid, status: myStatus, phone_away: phoneAway } : null), [uid, myStatus, phoneAway]);
   useRoomRealtime(id, session?.id, isMember ? me : null, setOnline);
 
-  const people: RoomPerson[] = useMemo(() => {
+  const people: RoomPerson[] = (() => {
     const onlineIds = new Map(online.map((o) => [o.user_id, o]));
     return (members.data ?? [])
       .filter((m) => !m.banned_at)
@@ -128,13 +130,13 @@ export default function RoomScreen() {
         };
       })
       .sort((a, b) => Number(b.isMe) - Number(a.isMe) || ['studying', 'break', 'finished', 'away'].indexOf(a.status) - ['studying', 'break', 'finished', 'away'].indexOf(b.status));
-  }, [members.data, participants.data, online, phase, uid]);
+  })();
 
-  const lines = useMemo(() => {
+  const lines = (() => {
     const msgs = (messages.data ?? []).map((m) => ({ id: `m${m.id}`, at: m.created_at, who: m.user_id === uid ? 'You' : nameOf(m.profile), text: `“${m.body}”` }));
     const acts = (activity.data ?? []).map((a) => ({ id: `a${a.id}`, at: a.created_at, who: a.actor_id === uid ? 'You' : nameOf(a.actor), text: activityText(a) }));
     return [...msgs, ...acts].sort((a, b) => b.at.localeCompare(a.at)).map((l) => ({ ...l, ago: timeAgo(l.at, deviceNow) }));
-  }, [messages.data, activity.data, uid, deviceNow]);
+  })();
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -165,7 +167,7 @@ export default function RoomScreen() {
       if (status === 'notDetermined') status = await Focus.requestAuthorization();
       if (status === 'approved') {
         return run(async () => {
-          await Focus.startLock({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString() });
+          await Focus.startLock({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString(), roomName: room.data?.name ?? 'Rally' });
           await rpc('set_phone_away', { p_session: session.id, p_on: true, p_mode: 'screen_time' });
         });
       }
@@ -231,7 +233,6 @@ export default function RoomScreen() {
     );
   }
 
-  const myRole = members.data?.find((m) => m.user_id === uid)?.role;
   return (
     <RoomView
       name={room.data.name}
@@ -256,7 +257,7 @@ export default function RoomScreen() {
       canStart={phase === 'idle' || phase === 'done'}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       onInvite={invite}
-      onSettings={myRole === 'owner' || myRole === 'moderator' ? () => router.push(`/room/settings/${id}`) : undefined}
+      onSettings={() => router.push(`/room/settings/${id}`)}
       onStart={(seconds, objective) => run(() => rpc('start_session', { p_room: id, p_duration_seconds: seconds, p_objective: '' }).then((s) => objective && rpc('set_session_objective', { p_session: (s as { id: string }).id, p_objective: objective })))}
       onJoin={(objective) => session && run(() => rpc('join_session', { p_session: session.id, p_objective: objective }))}
       onLeave={() =>
@@ -274,10 +275,11 @@ export default function RoomScreen() {
       onReport={(goal) => session && run(() => rpc('report_result', { p_session: session.id, p_completed_goal: goal }))}
       onStartNext={() => run(() => rpc('start_session', { p_room: id, p_duration_seconds: session?.duration_seconds ?? room.data!.default_duration_seconds, p_objective: session?.objective ?? '' }))}
       onSend={(text) =>
-        run(() => supabase.from('room_messages').insert({ room_id: id, user_id: uid, body: text, kind: phase === 'break' ? 'chat' : 'status' }).then(({ error }) => {
+        run(async () => {
+          const { error } = await supabase.from('room_messages').insert({ room_id: id, user_id: uid, body: text, kind: phase === 'break' ? 'chat' : 'status' });
           if (error) throw new Error(error.message);
-          return qc.invalidateQueries({ queryKey: qk.messages(id) });
-        }))
+          await qc.invalidateQueries({ queryKey: qk.messages(id) });
+        })
       }
     />
   );
