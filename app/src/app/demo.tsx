@@ -104,7 +104,7 @@ export default function Demo() {
         onObjective={setObjective}
         onTogglePhone={() => {
           setPhoneAway((x) => !x);
-          if (!phoneAway) addLine('put their phone away');
+          if (!phoneAway) addLine('locked 3 distracting apps');
         }}
         onEmergencyUnlock={() => setPhoneAway(false)}
         onReport={(goal) => {

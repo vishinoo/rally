@@ -37,6 +37,11 @@ function text(type: string, who: string, p: Record<string, unknown>): { title: s
     case 'challenge_completed': return { title: 'Challenge complete', body: `${title} is complete.` };
     case 'vote_requested': return { title: 'Your vote is needed', body: `${who} submitted proof for ${title}.` };
     case 'submission_rejected': return { title: 'Proof not approved', body: `Your proof for ${title} wasn't approved. You can submit again.` };
+    case 'goal_confirm_requested': return { title: 'Confirm a goal', body: `${who} says they finished “${p.objective || 'their goal'}”. You were there: confirm it?` };
+    case 'goal_confirmed': return p.status === 'unverified'
+      ? { title: 'Goal counted', body: `Nobody answered in time, so “${p.objective || 'your goal'}” counts as unconfirmed.` }
+      : { title: 'Goal confirmed', body: `Your room confirmed you finished “${p.objective || 'your goal'}”.` };
+    case 'goal_disputed': return { title: 'Goal not confirmed', body: `Your room didn't confirm “${p.objective || 'your goal'}”.` };
     case 'achievement_earned': return { title: 'Achievement earned', body: p.name ? String(p.name) : 'You earned an achievement.' };
     default: return null;
   }

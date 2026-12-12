@@ -17,6 +17,11 @@ export function notificationText(n: Pick<Notification, 'type' | 'payload'>, acto
     case 'challenge_completed': return `${title} is complete.`;
     case 'vote_requested': return `${who} submitted proof for ${title}. Your vote is needed.`;
     case 'submission_rejected': return `Your proof for ${title} wasn't approved. You can submit again.`;
+    case 'goal_confirm_requested': return `${who} says they finished “${p.objective || 'their goal'}”. You were there: confirm it?`;
+    case 'goal_confirmed': return p.status === 'unverified'
+      ? `Nobody answered in time, so “${p.objective || 'your goal'}” counts as unconfirmed.`
+      : `Your room confirmed you finished “${p.objective || 'your goal'}”.`;
+    case 'goal_disputed': return `Your room didn't confirm “${p.objective || 'your goal'}”.`;
     case 'achievement_earned': return `You earned an achievement${p.name ? `: ${p.name}` : ''}.`;
     default: return 'New activity.';
   }

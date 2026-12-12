@@ -54,7 +54,7 @@ export const DEMO_NOTIFICATIONS = [
 
 export const DEMO_LINES = [
   { id: 'l1', who: 'Priya', text: 'started a 50m session', ago: '3m' },
-  { id: 'l2', who: 'Maya', text: 'put their phone away', ago: '3m' },
+  { id: 'l2', who: 'Maya', text: 'locked 4 distracting apps', ago: '3m' },
   { id: 'l3', who: 'Theo', text: 'joined the session', ago: '2m' },
   { id: 'l4', who: 'Sam', text: 'on flashcards, send help', ago: '1m' },
 ];

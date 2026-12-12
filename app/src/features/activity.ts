@@ -16,11 +16,18 @@ export function activityText(a: Pick<ActivityEvent, 'type' | 'payload'>): string
     case 'session_ended':
       return `finished a session with ${p.participants ?? 'the'} ${Number(p.participants) === 1 ? 'person' : 'people'}`;
     case 'phone_away':
-      return 'put their phone away';
+      if (p.mode === 'screen_time') {
+        if (p.scope === 'allowlist') return 'locked everything but their allowed apps';
+        const n = Number(p.blocked ?? 0);
+        return n ? `locked ${n} distracting ${n === 1 ? 'app' : 'apps'}` : 'locked their apps';
+      }
+      return 'put their phone down';
     case 'lock_broken':
       return p.reason === 'emergency_unlock' ? 'used an emergency unlock' : 'turned off their phone lock';
     case 'goal_completed':
-      return p.objective ? `finished “${p.objective}”` : 'finished their goal';
+      return (p.objective ? `finished “${p.objective}”` : 'finished their goal') + (p.status === 'confirmed' ? ' · confirmed' : '');
+    case 'goal_claimed':
+      return p.objective ? `says they finished “${p.objective}”` : 'says they finished their goal';
     case 'challenge_created':
       return `started the challenge “${p.title ?? ''}”`;
     case 'challenge_completed':

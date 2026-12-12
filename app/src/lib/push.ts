@@ -38,7 +38,7 @@ function openFromNotification(resp: Notifications.NotificationResponse | null) {
 
 /** Where a notification (push or in-app) should take you. */
 export function routeForNotification(type: string, payload: Record<string, unknown>): string | null {
-  if (payload.room_id && ['room_invite', 'friend_joined_room', 'group_session_started', 'group_session_completed'].includes(type)) {
+  if (payload.room_id && ['room_invite', 'friend_joined_room', 'group_session_started', 'group_session_completed', 'goal_confirm_requested', 'goal_confirmed', 'goal_disputed'].includes(type)) {
     return `/room/${payload.room_id}`;
   }
   if (payload.challenge_id) return `/challenge/${payload.challenge_id}`;
