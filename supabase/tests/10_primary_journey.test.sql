@@ -2,7 +2,7 @@
 -- join -> 25-minute session -> everyone joins -> same countdown -> session
 -- completes (server) -> results -> points once -> leaderboard updates.
 begin;
-select plan(30);
+select plan(32);
 
 -- 1. accounts (profile row created by trigger)
 create temp table ids as select
@@ -65,7 +65,7 @@ select throws_ok(format($$update public.focus_participants set focused_seconds =
 select public._t_reset();
 select public._t_as((select theo from ids));
 select lives_ok(format($$select public.join_session(%L, '')$$, (select id from s)), 'theo joins session');
-select lives_ok(format($$select public.set_phone_away(%L, true, 'screen_time')$$, (select id from s)), 'theo locks his phone (Screen Time)');
+select lives_ok(format($$select public.set_phone_away(%L, true, 'screen_time', 'allowlist')$$, (select id from s)), 'theo locks his phone (Screen Time)');
 select throws_ok(format($$select public.report_result(%L, true, true)$$, (select id from s)), null, 'cannot report while running');
 select public._t_reset();
 select public._t_as((select priya from ids));
@@ -88,6 +88,11 @@ select throws_ok(format($$select public.report_result(%L, true, true)$$, (select
 select public._t_reset();
 select public._t_as((select maya from ids));
 select lives_ok(format($$select public.report_result(%L, false, null)$$, (select id from s)), 'maya reports');
+-- theo's goal is a claim until the others in the session confirm it (3 others: 2 needed)
+select is((select public.confirm_goal((select id from s), (select theo from ids), true) ->> 'status'), 'pending', 'one confirmation is not enough with four people');
+select public._t_reset();
+select public._t_as((select priya from ids));
+select is((select public.confirm_goal((select id from s), (select theo from ids), true) ->> 'status'), 'confirmed', 'second confirmation confirms theo''s goal');
 select public._t_reset();
 
 -- break ends: unreported participants (sam, priya) are finalized by the server

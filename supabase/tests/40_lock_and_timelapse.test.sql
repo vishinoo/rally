@@ -18,7 +18,7 @@ select public._t_as((select hon from ids)); select public.join_room_by_code((sel
 
 select public._t_as((select maya from ids));
 create temp table s1 on commit drop as select * from public.start_session((select id from r), 1500);
-select public.set_phone_away((select id from s1), true, 'screen_time');
+select public.set_phone_away((select id from s1), true, 'screen_time', 'allowlist');
 select public.set_film_opt_in((select id from s1), true);
 select lives_ok(format($$select public.register_clip(%L, %L, 120)$$, (select id from s1), (select id from s1)::text || '/' || (select maya from ids)::text || '/clip.mp4'), 'register own clip');
 select throws_ok(format($$select public.register_clip(%L, %L, 120)$$, (select id from s1), (select id from s1)::text || '/' || (select theo from ids)::text || '/clip.mp4'), 'invalid clip path', 'cannot register a clip as someone else');
@@ -27,7 +27,7 @@ grant select on s1 to authenticated;
 
 select public._t_as((select theo from ids));
 select public.join_session((select id from s1), '');
-select public.set_phone_away((select id from s1), true, 'screen_time');
+select public.set_phone_away((select id from s1), true, 'screen_time', 'allowlist');
 select lives_ok(format($$select public.report_lock_broken(%L, 'emergency_unlock')$$, (select id from s1)), 'theo emergency-unlocks');
 select throws_ok(format($$select public.register_clip(%L, %L, 10)$$, (select id from s1), (select id from s1)::text || '/' || (select theo from ids)::text || '/clip.mp4'),
   'turn on filming for this session first', 'clip requires opt-in');
