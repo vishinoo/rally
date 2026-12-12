@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
 import { clockOffsetMs } from '@/core/timer';
 import { useUserId } from './auth';
@@ -212,9 +213,20 @@ export function useRoomRealtime(
   onPresence: (list: PresenceState[]) => void,
 ) {
   const qc = useQueryClient();
+  const meRef = useRef(me);
+  const presenceCb = useRef(onPresence);
+  const channelRef = useRef<RealtimeChannel | null>(null);
+  const joined = useRef(false);
+  useEffect(() => {
+    meRef.current = me;
+    presenceCb.current = onPresence;
+  });
+  const userId = me?.user_id;
   useEffect(() => {
     if (!roomId) return;
-    const channel = supabase.channel(`room:${roomId}`, { config: { private: true, presence: { key: me?.user_id ?? 'anon' } } });
+    const channel = supabase.channel(`room:${roomId}`, { config: { private: true, presence: { key: userId ?? 'anon' } } });
+    channelRef.current = channel;
+    joined.current = false;
     channel
       .on('postgres_changes', { event: '*', schema: 'public', table: 'focus_sessions', filter: `room_id=eq.${roomId}` }, () => {
         qc.invalidateQueries({ queryKey: qk.roomState(roomId) });
@@ -236,21 +248,32 @@ export function useRoomRealtime(
     }
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState<PresenceState>();
-      onPresence(Object.values(state).flatMap((arr) => arr.map((p) => ({ user_id: p.user_id, status: p.status, phone_away: p.phone_away }))));
+      presenceCb.current(Object.values(state).flatMap((arr) => arr.map((p) => ({ user_id: p.user_id, status: p.status, phone_away: p.phone_away }))));
     });
     channel.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
         // catch up on anything missed while disconnected
         qc.invalidateQueries({ queryKey: ['room', roomId] });
         if (sessionId) qc.invalidateQueries({ queryKey: qk.participants(sessionId) });
-        if (me) await channel.track(me);
+        joined.current = true;
+        if (meRef.current) await channel.track(meRef.current);
       }
     });
     return () => {
+      joined.current = false;
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId, sessionId, qc, me?.user_id, me?.status, me?.phone_away]);
+  }, [roomId, sessionId, qc, userId]);
+
+  // Status changes update presence on the open channel instead of reconnecting.
+  const status = me?.status;
+  const phoneAway = me?.phone_away;
+  useEffect(() => {
+    const ch = channelRef.current;
+    if (!ch || !joined.current || !meRef.current) return;
+    ch.track(meRef.current).catch(() => {});
+  }, [status, phoneAway]);
 }
 
 // ---------------------------------------------------------------- friends
