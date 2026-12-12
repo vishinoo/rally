@@ -484,8 +484,3 @@ export function useWeekFocus(userId: string) {
     },
   });
 }
-
-export function useMySessionsUpcoming() {
-  // V1 has no scheduled sessions table; upcoming = rooms in break about to start again.
-  return null;
-}

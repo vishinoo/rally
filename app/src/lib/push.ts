@@ -51,7 +51,6 @@ export function usePushRegistration(enabled: boolean) {
     const sub = Notifications.addNotificationResponseReceivedListener((resp) => {
       const content = resp.notification.request.content.data as { type?: string; payload?: Record<string, unknown> };
       const href = content?.type ? routeForNotification(content.type, content.payload ?? {}) : null;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (href) router.push(href as any);
     });
     return () => {

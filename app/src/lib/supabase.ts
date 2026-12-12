@@ -71,7 +71,6 @@ export function friendlyError(e: unknown): string {
 
 /** Call an RPC and throw a friendly error. */
 export async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (supabase.rpc as any)(fn, args);
   if (error) throw new Error(friendlyError(error));
   return data as T;

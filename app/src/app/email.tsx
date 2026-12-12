@@ -95,7 +95,7 @@ export default function EmailAuth() {
       <Button
         title={mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}
         loading={formState.isSubmitting}
-        onPress={submit}
+        onPress={() => submit()}
       />
     </Screen>
   );
