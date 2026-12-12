@@ -1,0 +1,42 @@
+# Rally
+
+**Study with your friends, and actually get work done.**
+
+Rally is an iPhone app for studying in groups. Everyone joins a room, sets a goal, and works to one shared timer with their phone away. You earn points for finishing what you said you would, and you talk on the breaks.
+
+**Site:** https://vishinoo.github.io/rally/
+
+![Rally landing page](docs/screenshots/landing.png)
+
+## Why I built it
+
+Whenever I sat down to study with friends, we'd mostly end up talking. We'd open our laptops, catch up, and hours later realise not much had been done. Studying together was supposed to help, but for us it usually made things worse.
+
+I still wanted to study with my friends. I just wanted us to actually get work done. Rally gives friends a reason to keep each other on task: a shared timer, goals everyone can see, phones away, and a leaderboard. The company stays and the chatting waits for the break.
+
+## How it works
+
+1. **Open a room.** Make a private room and share one link.
+2. **Say what you're working on.** Everyone sets a goal for the session, so the group can see it.
+3. **Focus on one clock.** One countdown for 25, 50 or 90 minutes. Phones go away. Breaks happen together.
+4. **Check in and earn.** Report what you finished, earn points, and climb the group leaderboard. Challenges are settled by a group vote. Points have no cash value.
+
+## Screens
+
+These are design prototypes with made-up people. Every screen is clickable on the [site](https://vishinoo.github.io/rally/#screens).
+
+| Welcome | Home | Live room |
+|---|---|---|
+| ![Welcome](docs/screenshots/signin.png) | ![Home](docs/screenshots/home.png) | ![Live room](docs/screenshots/room.png) |
+| **Challenges** | **Leaderboard** | **Profile** |
+| ![Challenges](docs/screenshots/challenges.png) | ![Leaderboard](docs/screenshots/leaderboard.png) | ![Profile](docs/screenshots/profile.png) |
+
+## What's in this repo
+
+| Path | What it is |
+|---|---|
+| `docs/` | The GitHub Pages site: landing page, clickable screens and screenshots |
+| `docs/screens/dc-lite.js` | A small renderer that runs the screen prototypes as plain static pages |
+| `design/` | The original design files the site was built from |
+
+**Status:** the iPhone app (Expo + Supabase) is in development and will be added here.

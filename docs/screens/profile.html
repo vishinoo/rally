@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rally · Profile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="dc-lite.js"></script>
+<style>html{background:#DDD6C8}body{display:flex;justify-content:center;min-height:100vh}.dc-root{box-shadow:0 30px 80px -30px rgba(28,29,27,.45)}@media (max-width:420px){html{background:#F4F1EA}.dc-root{box-shadow:none}}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C1D1B;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1180px; box-sizing: border-box; background: #F4F1EA; color: #1C1D1B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 60px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; justify-content: flex-end; gap: 8px">
+    <button type="button" style="font: inherit; font-size: 14px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; cursor: pointer">Edit profile</button>
+    <button type="button" aria-label="Settings" style="width: 40px; height: 40px; border: 0; border-radius: 999px; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1D1B" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+  </div>
+  <div style="text-align: center">
+    <div style="width: 96px; height: 96px; margin: 0 auto; border-radius: 999px; background: #E9D9B8; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 40px">S</div>
+    <h1 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 34px; margin: 14px 0 2px">Sam Rivera</h1>
+    <div style="font-size: 14px; color: #6E6C64">@samr · Hartwell College</div>
+    <p style="font-size: 14px; color: #4A4B47; margin: 10px 24px 0; line-height: 1.5">Chem major. Studies best at 10 pm with lo-fi on.</p>
+    <div style="display: flex; gap: 8px; justify-content: center; margin-top: 14px">
+      <button type="button" style="font: inherit; font-size: 14px; font-weight: 600; height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #1C1D1B; color: #F4F1EA; cursor: pointer">Share invite link</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px"><div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">2,340</div><div style="font-size: 12px; color: #6E6C64; margin-top: 6px">total points</div></div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px"><div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">12 days</div><div style="font-size: 12px; color: #6E6C64; margin-top: 6px">current streak</div></div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px"><div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">86 h</div><div style="font-size: 12px; color: #6E6C64; margin-top: 6px">focus time</div></div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px"><div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">7</div><div style="font-size: 12px; color: #6E6C64; margin-top: 6px">challenges won</div></div>
+  </div>
+
+  <h2 style="font-size: 17px; font-weight: 600; margin: 8px 0 0">Achievements</h2>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; text-align: center; font-size: 11px; color: #4A4B47">
+    <div><div style="width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 18px; background: #3F5A47; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E9D9B8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path></svg></div>First session</div>
+    <div><div style="width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 18px; background: #1C1D1B; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E9D9B8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 3"></path></svg></div>7-day streak</div>
+    <div><div style="width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 18px; background: #B8864B; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><path d="M4 4l16 16"></path></svg></div>Phone-free 10</div>
+    <div><div style="width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 18px; background: #E8E3D8; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A988F" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>Night owl</div>
+  </div>
+
+  <h2 style="font-size: 17px; font-weight: 600; margin: 8px 0 0">Recent points</h2>
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 4px 16px; font-size: 14px">
+    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #F0ECE3"><span>Finished focus session</span><span style="color: #3F5A47; font-weight: 600">+20</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #F0ECE3"><span>Kept phone away</span><span style="color: #3F5A47; font-weight: 600">+15</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 12px 0"><span>Goal confirmed · Ch. 6</span><span style="color: #3F5A47; font-weight: 600">+30</span></div>
+  </div>
+  <div style="font-size: 12px; color: #7C7A72; text-align: center">Points have no cash value.</div>
+</div>
+
+<nav aria-label="Tabs" style="margin-top: auto; background: #FFFFFF; border-top: 1px solid #E8E3D8; padding: 10px 8px 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-size: 11px">
+  <a href="home.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+  <a href="room.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M2 21h20M10 12h.01"></path></svg>Rooms</a>
+  <a href="challenges.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"></path></svg>Challenges</a>
+  <a href="leaderboard.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"></path></svg>Ranks</a>
+  <a href="profile.html" style="color: #1C1D1B; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1D1B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

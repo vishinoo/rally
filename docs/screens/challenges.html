@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rally · Challenges</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="dc-lite.js"></script>
+<style>html{background:#DDD6C8}body{display:flex;justify-content:center;min-height:100vh}.dc-root{box-shadow:0 30px 80px -30px rgba(28,29,27,.45)}@media (max-width:420px){html{background:#F4F1EA}.dc-root{box-shadow:none}}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C1D1B;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1180px; box-sizing: border-box; background: #F4F1EA; color: #1C1D1B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 60px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 40px; margin: 0">Challenges</h1>
+    <button type="button" style="font: inherit; font-size: 15px; font-weight: 600; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #1C1D1B; color: #F4F1EA; cursor: pointer">New</button>
+  </div>
+
+  <div role="tablist" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E8E3D8; border-radius: 14px; padding: 4px">
+    <button type="button" onClick="{{ tabActive }}" style="font: inherit; font-size: 14px; height: 38px; border: 0; border-radius: 10px; cursor: pointer; background: {{ bgActive }}; font-weight: 500; color: #1C1D1B">Active</button>
+    <button type="button" onClick="{{ tabInvites }}" style="font: inherit; font-size: 14px; height: 38px; border: 0; border-radius: 10px; cursor: pointer; background: {{ bgInvites }}; font-weight: 500; color: #1C1D1B">Invites · 2</button>
+    <button type="button" onClick="{{ tabDone }}" style="font: inherit; font-size: 14px; height: 38px; border: 0; border-radius: 10px; cursor: pointer; background: {{ bgDone }}; font-weight: 500; color: #1C1D1B">Done</button>
+  </div>
+
+  <div style="background: #3F5A47; color: #F4F1EA; border-radius: 26px; padding: 20px">
+    <div style="font-size: 12px; color: #C7D6CB">Head-to-head · 300 pts · ends Fri</div>
+    <div style="font-family: 'Instrument Serif', serif; font-size: 30px; line-height: 1.1; margin: 8px 0 18px">15 hours before Friday</div>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px"><span>Priya</span><span>12.5 h</span></div><div style="height: 7px; background: #2C4233; border-radius: 7px"><div style="width: 83%; height: 100%; background: #E9D9B8; border-radius: 7px"></div></div></div>
+      <div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px"><span>Jonah</span><span>10.0 h</span></div><div style="height: 7px; background: #2C4233; border-radius: 7px"><div style="width: 66%; height: 100%; background: #E9D9B8; border-radius: 7px"></div></div></div>
+      <div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px"><span>You</span><span>8.5 h</span></div><div style="height: 7px; background: #2C4233; border-radius: 7px"><div style="width: 56%; height: 100%; background: #B8864B; border-radius: 7px"></div></div></div>
+    </div>
+    <div style="font-size: 12px; color: #C7D6CB; margin-top: 14px">Counted automatically from finished focus sessions</div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 24px; padding: 18px">
+    <div style="display: flex; justify-content: space-between; gap: 10px"><span style="font-size: 12px; color: #6E6C64">Group vote needed</span><span style="font-size: 12px; color: #3F5A47; font-weight: 600">200 pts</span></div>
+    <div style="font-weight: 600; font-size: 16px; margin: 6px 0 12px">Priya: "Finish 100 pages this week"</div>
+    <div style="display: flex; gap: 12px; align-items: center; background: #F4F1EA; border-radius: 16px; padding: 12px">
+      <div style="flex: none; width: 64px; height: 64px; border-radius: 12px; background: #E3DCCD; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E6C64" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M21 17l-5-5-8 7"></path></svg></div>
+      <div style="font-size: 13px; color: #4A4B47; line-height: 1.4">"Finished the last chapter on the train." Photo attached. A photo is evidence, not automatic proof.</div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6E6C64; margin: 14px 0 6px"><span>{{ votesLabel }}</span><span>needs 3 of 4</span></div>
+    <div style="height: 6px; background: #EBE6DB; border-radius: 6px"><div style="width: {{ votePct }}; height: 100%; background: #3F5A47; border-radius: 6px"></div></div>
+    <sc-if value="{{ canVote }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 8px; margin-top: 14px"><button type="button" onClick="{{ approve }}" style="flex: 1; font: inherit; font-size: 15px; font-weight: 600; height: 46px; border: 0; border-radius: 14px; background: #1C1D1B; color: #F4F1EA; cursor: pointer">Approve</button><button type="button" onClick="{{ reject }}" style="flex: 1; font: inherit; font-size: 15px; height: 46px; border: 0; border-radius: 14px; background: #EBE6DB; color: #1C1D1B; cursor: pointer">Not yet</button></div>
+    </sc-if>
+    <sc-if value="{{ voted }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 14px; font-size: 14px; color: #3F5A47; font-weight: 500">{{ votedLabel }} One vote per person, and it can't be changed.</div>
+    </sc-if>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+    <div style="display: flex; justify-content: space-between; gap: 10px"><span style="font-weight: 500; font-size: 15px">Score above 85% on the Orgo midterm</span><span style="font-size: 13px; color: #3F5A47">250</span></div>
+    <div style="font-size: 12px; color: #6E6C64; margin-top: 6px">Individual · photo + group vote · 18 Dec</div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+    <div style="display: flex; justify-content: space-between; gap: 10px"><span style="font-weight: 500; font-size: 15px">Seven-day study streak</span><span style="font-size: 13px; color: #3F5A47">150</span></div>
+    <div style="display: flex; gap: 5px; margin-top: 10px"><span style="flex: 1; height: 6px; border-radius: 6px; background: #3F5A47"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #3F5A47"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #3F5A47"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #3F5A47"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #3F5A47"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #EBE6DB"></span><span style="flex: 1; height: 6px; border-radius: 6px; background: #EBE6DB"></span></div>
+    <div style="font-size: 12px; color: #6E6C64; margin-top: 8px">Streak · 5 of 7 days</div>
+  </div>
+</div>
+
+<nav aria-label="Tabs" style="margin-top: auto; background: #FFFFFF; border-top: 1px solid #E8E3D8; padding: 10px 8px 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-size: 11px">
+  <a href="home.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+  <a href="room.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M2 21h20M10 12h.01"></path></svg>Rooms</a>
+  <a href="challenges.html" style="color: #1C1D1B; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1D1B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"></path></svg>Challenges</a>
+  <a href="leaderboard.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"></path></svg>Ranks</a>
+  <a href="profile.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'active', myVote: null }; }
+  renderVals() {
+    const s = this.state;
+    const base = 2 + (s.myVote === 'yes' ? 1 : 0);
+    const bg = (t) => (s.tab === t ? '#FFFFFF' : 'transparent');
+    return {
+      bgActive: bg('active'), bgInvites: bg('invites'), bgDone: bg('done'),
+      tabActive: () => this.setState({ tab: 'active' }),
+      tabInvites: () => this.setState({ tab: 'invites' }),
+      tabDone: () => this.setState({ tab: 'done' }),
+      votesLabel: base + ' approve · ' + (s.myVote === 'no' ? 1 : 0) + ' not yet',
+      votePct: Math.round((base / 3) * 100) + '%',
+      canVote: !s.myVote, voted: !!s.myVote,
+      votedLabel: s.myVote === 'yes' ? 'You approved. Threshold met: Priya earns 200 pts.' : 'You voted not yet.',
+      approve: () => this.setState({ myVote: 'yes' }),
+      reject: () => this.setState({ myVote: 'no' })
+    };
+  }
+}
+</script>
+</body>
+</html>

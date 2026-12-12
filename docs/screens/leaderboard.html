@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rally · Leaderboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="dc-lite.js"></script>
+<style>html{background:#DDD6C8}body{display:flex;justify-content:center;min-height:100vh}.dc-root{box-shadow:0 30px 80px -30px rgba(28,29,27,.45)}@media (max-width:420px){html{background:#F4F1EA}.dc-root{box-shadow:none}}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C1D1B;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1180px; box-sizing: border-box; background: #F4F1EA; color: #1C1D1B; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 60px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+  <h1 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 40px; margin: 0">Leaderboard</h1>
+
+  <div style="display: flex; gap: 8px; overflow: hidden">
+    <sc-for list="{{ scopes }}" as="sc" hint-placeholder-count="3">
+      <button type="button" onClick="{{ sc.pick }}" style="flex: none; font: inherit; font-size: 14px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; background: {{ sc.bg }}; color: {{ sc.fg }}">{{ sc.label }}</button>
+    </sc-for>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E8E3D8; border-radius: 14px; padding: 4px">
+    <sc-for list="{{ periods }}" as="pe" hint-placeholder-count="3">
+      <button type="button" onClick="{{ pe.pick }}" style="font: inherit; font-size: 14px; height: 36px; border: 0; border-radius: 10px; cursor: pointer; background: {{ pe.bg }}; color: #1C1D1B; font-weight: 500">{{ pe.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 12px 0 4px">
+    <div style="flex: 1; text-align: center"><div style="width: 56px; height: 56px; margin: 0 auto; border-radius: 999px; background: #E9D9B8; display: flex; align-items: center; justify-content: center; font-weight: 600">YO</div><div style="font-size: 13px; font-weight: 500; margin-top: 8px">You</div><div style="background: #E8E3D8; border-radius: 14px 14px 0 0; height: 70px; margin-top: 8px; display: flex; flex-direction: column; justify-content: center"><div style="font-family: 'Instrument Serif', serif; font-size: 28px; line-height: 1">2</div><div style="font-size: 12px; color: #4A4B47">640</div></div></div>
+    <div style="flex: 1; text-align: center"><div style="width: 68px; height: 68px; margin: 0 auto; border-radius: 999px; background: #B5A3C2; display: flex; align-items: center; justify-content: center; font-weight: 600; box-shadow: 0 0 0 3px #F4F1EA, 0 0 0 5px #B8864B">PR</div><div style="font-size: 13px; font-weight: 500; margin-top: 8px">Priya</div><div style="background: #1C1D1B; color: #F4F1EA; border-radius: 14px 14px 0 0; height: 100px; margin-top: 8px; display: flex; flex-direction: column; justify-content: center"><div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1; color: #E9D9B8">1</div><div style="font-size: 12px; color: #C9C6BC">785</div></div></div>
+    <div style="flex: 1; text-align: center"><div style="width: 56px; height: 56px; margin: 0 auto; border-radius: 999px; background: #C9B79C; display: flex; align-items: center; justify-content: center; font-weight: 600">MA</div><div style="font-size: 13px; font-weight: 500; margin-top: 8px">Maya</div><div style="background: #E8E3D8; border-radius: 14px 14px 0 0; height: 54px; margin-top: 8px; display: flex; flex-direction: column; justify-content: center"><div style="font-family: 'Instrument Serif', serif; font-size: 26px; line-height: 1">3</div><div style="font-size: 12px; color: #4A4B47">590</div></div></div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 4px 16px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F0ECE3"><span style="width: 18px; font-size: 14px; color: #6E6C64">4</span><div style="width: 36px; height: 36px; border-radius: 999px; background: #8FA597; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">TH</div><div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Theo</div><div style="font-size: 12px; color: #6E6C64">9 sessions · 1 challenge</div></div><span style="font-weight: 600">515</span></div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F0ECE3"><span style="width: 18px; font-size: 14px; color: #6E6C64">5</span><div style="width: 36px; height: 36px; border-radius: 999px; background: #A9B8C9; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">LE</div><div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Lena</div><div style="font-size: 12px; color: #6E6C64">8 sessions · 0 challenges</div></div><span style="font-weight: 600">410</span></div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0"><span style="width: 18px; font-size: 14px; color: #6E6C64">6</span><div style="width: 36px; height: 36px; border-radius: 999px; background: #D8A48A; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">JO</div><div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Jonah</div><div style="font-size: 12px; color: #6E6C64">6 sessions · 1 challenge</div></div><span style="font-weight: 600">380</span></div>
+  </div>
+
+  <details style="background: #EBE6DB; border-radius: 18px; padding: 14px 16px; font-size: 13px; color: #4A4B47; line-height: 1.5">
+    <summary style="cursor: pointer; font-weight: 500; color: #1C1D1B">How points are counted</summary>
+    <div style="margin-top: 8px">Finished focus session +20 · goal confirmed +30 · phone kept away +15 · challenge verified: its reward · 7-day streak +50. Time sitting in a room without finishing a session earns nothing.</div>
+  </details>
+</div>
+
+<nav aria-label="Tabs" style="margin-top: auto; background: #FFFFFF; border-top: 1px solid #E8E3D8; padding: 10px 8px 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-size: 11px">
+  <a href="home.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+  <a href="room.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M2 21h20M10 12h.01"></path></svg>Rooms</a>
+  <a href="challenges.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"></path></svg>Challenges</a>
+  <a href="leaderboard.html" style="color: #1C1D1B; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1D1B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"></path></svg>Ranks</a>
+  <a href="profile.html" style="color: #7C7A72; display: flex; flex-direction: column; align-items: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C7A72" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { scope: 'Late Library', period: 'Week' }; }
+  renderVals() {
+    const s = this.state;
+    return {
+      scopes: ['Late Library', 'Friends', 'Stats 201'].map((l) => ({ label: l, bg: s.scope === l ? '#1C1D1B' : '#FFFFFF', fg: s.scope === l ? '#F4F1EA' : '#1C1D1B', pick: () => this.setState({ scope: l }) })),
+      periods: ['Week', 'Month', 'All time'].map((l) => ({ label: l, bg: s.period === l ? '#FFFFFF' : 'transparent', pick: () => this.setState({ period: l }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
