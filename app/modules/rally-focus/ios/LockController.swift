@@ -104,7 +104,7 @@ final class LockController {
 
   @MainActor
   func pickAllowedApps(from presenter: UIViewController) async -> (apps: Int, categories: Int) {
-    await withCheckedContinuation { cont in
+    await withCheckedContinuation { (cont: CheckedContinuation<(apps: Int, categories: Int), Never>) in
       let model = PickerModel(selection: RallyShared.loadSelection())
       var host: UIHostingController<AllowedAppsPicker>!
       let picker = AllowedAppsPicker(model: model) {
@@ -112,7 +112,7 @@ final class LockController {
         // Re-apply if a lock is running so the new allowed list takes effect immediately.
         if RallyShared.defaults.string(forKey: RallyShared.lockSessionKey) != nil { RallyShared.applyShield() }
         host.dismiss(animated: true)
-        cont.resume(returning: (model.selection.applicationTokens.count, model.selection.categoryTokens.count))
+        cont.resume(returning: (apps: model.selection.applicationTokens.count, categories: model.selection.categoryTokens.count))
       }
       host = UIHostingController(rootView: picker)
       host.isModalInPresentation = true

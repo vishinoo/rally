@@ -227,7 +227,7 @@ enum RecapComposer {
     let clock = CALayer()
     clock.frame = badge.bounds
     clock.contentsGravity = .center
-    let images = plan.clockLabels.map { clockImage($0, size: badge.bounds.size) }
+    let images: [CGImage] = plan.clockLabels.compactMap { clockImage($0, size: badge.bounds.size) }
     clock.contents = images.last
     if images.count > 1 {
       let anim = CAKeyframeAnimation(keyPath: "contents")
