@@ -1,0 +1,2 @@
+-- Seed data for local development. Intentionally empty: the demo screen uses
+-- src/features/demo-data.ts, and tests create their own rows.
