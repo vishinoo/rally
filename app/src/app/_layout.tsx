@@ -44,6 +44,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Screen name="demo" />
       <Stack.Screen name="invite/[code]" />
+      <Stack.Screen name="i/[code]" />
       <Stack.Screen name="reset-password" />
 
       <Stack.Protected guard={signedIn && !onboarded}>
@@ -62,6 +63,8 @@ function RootNavigator() {
         <Stack.Screen name="profile/edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="friends" />
         <Stack.Screen name="notifications" />
+        <Stack.Screen name="u/[username]" />
+        <Stack.Screen name="recap/[lockin]" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.night } }} />
       </Stack.Protected>
     </Stack>
   );

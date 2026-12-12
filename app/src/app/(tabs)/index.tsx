@@ -9,6 +9,7 @@ import { LiveRoomCard } from '@/features/room-cards';
 import { useAuth, useUserId } from '@/lib/auth';
 import { useChallenges, useFriendsStudying, useMyRooms, useNotifications, useRecentActivity, useWeekFocus } from '@/lib/queries';
 import { nameOf } from '@/lib/types';
+import { useNow } from '@/lib/use-now';
 import { Avatar, Button, Card, EmptyState, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
 import { colors } from '@/ui/theme';
 
@@ -19,6 +20,7 @@ function greeting(d = new Date()) {
 
 export default function Home() {
   const uid = useUserId();
+  const now = useNow(60_000);
   const { profile, refreshProfile } = useAuth();
   const rooms = useMyRooms();
   const week = useWeekFocus(uid);
@@ -126,7 +128,7 @@ export default function Home() {
         </ScrollView>
       ) : (
         <Card tone="sunk">
-          <T color={colors.ink2}>Nobody's studying right now. Start a session and your friends will see it.</T>
+          <T color={colors.ink2}>Nobody’s studying right now. Start a session and your friends will see it.</T>
           <Button title="Find friends" kind="secondary" style={{ marginTop: 12 }} onPress={() => router.push('/friends')} />
         </Card>
       )}
@@ -135,7 +137,7 @@ export default function Home() {
       {myChallenges.length ? (
         myChallenges.slice(0, 3).map((c) => {
           const me = c.participants.find((p) => p.user_id === uid);
-          const daysLeft = Math.max(0, Math.ceil((Date.parse(c.deadline) - Date.now()) / 86_400_000));
+          const daysLeft = Math.max(0, Math.ceil((Date.parse(c.deadline) - now) / 86_400_000));
           return (
             <Card key={c.id} onPress={() => router.push(`/challenge/${c.id}`)} accessibilityLabel={`Challenge: ${c.title}`}>
               <Row style={{ justifyContent: 'space-between' }}>
