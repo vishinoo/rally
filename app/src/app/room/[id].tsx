@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import * as Focus from '../../../modules/rally-focus';
 import { focusProgress, formatClock, phaseOf, remainingMs, serverNow } from '@/core/timer';
 import { activityText, timeAgo } from '@/features/activity';
+import { emergencyUnlock as unlockNow, putPhoneAway, releaseLockFor } from '@/features/lock';
 import { RoomView, type RoomPerson } from '@/features/room-view';
 import { useUserId } from '@/lib/auth';
 import { inviteUrl } from '@/lib/links';
@@ -66,8 +67,8 @@ export default function RoomScreen() {
   // Phone lock lifecycle: lift it at the break (the system extension also does this
   // for sessions ≥ 15 min), and detect Screen Time permission being revoked.
   useEffect(() => {
-    if (phase !== 'focus' && Focus.getLockState().locked) Focus.stopLock('ended').catch(() => {});
-  }, [phase]);
+    if (phase !== 'focus') releaseLockFor(session?.id);
+  }, [phase, session?.id]);
   useEffect(() => {
     if (!session || !lockActive) return;
     const sub = AppState.addEventListener('change', (s) => {
@@ -79,9 +80,11 @@ export default function RoomScreen() {
   }, [session, lockActive, offset]);
 
   // Timelapse: finish and upload the clip when focus ends.
+  const finishing = useRef(false);
   const finishClip = useCallback(
     async (sessionId: string) => {
-      if (!Focus.isCapturing()) return;
+      if (finishing.current || !Focus.isCapturing()) return;
+      finishing.current = true;
       try {
         const clip = await Focus.stopCapture();
         setFilming(false);
@@ -92,6 +95,9 @@ export default function RoomScreen() {
         await rpc('register_clip', { p_session: sessionId, p_path: path, p_frames: clip.frames });
       } catch (e) {
         Alert.alert('Timelapse not saved', (e as Error).message);
+      } finally {
+        finishing.current = false;
+        setFilming(Focus.isCapturing());
       }
     },
     [uid],
@@ -162,29 +168,20 @@ export default function RoomScreen() {
       // only honor mode can be switched off here; a lock ends via emergency unlock
       return run(() => rpc('set_phone_away', { p_session: session.id, p_on: false, p_mode: 'honor' }));
     }
-    if (Focus.isAvailable()) {
-      let status = Focus.getAuthorizationStatus();
-      if (status === 'notDetermined') status = await Focus.requestAuthorization();
-      if (status === 'approved') {
-        return run(async () => {
-          await Focus.startLock({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString(), roomName: room.data?.name ?? 'Rally' });
-          await rpc('set_phone_away', { p_session: session.id, p_on: true, p_mode: 'screen_time' });
-        });
+    return run(async () => {
+      const mode = await putPhoneAway({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - offset).toISOString(), roomName: room.data?.name ?? 'Rally' });
+      if (mode === 'honor' && Focus.isAvailable()) {
+        Alert.alert(
+          'Screen Time is off for Rally',
+          'Without it Rally can’t lock your apps, so phone-away points aren’t available. Your phone is marked as put down, as a promise to your room. You can turn Screen Time on in Settings › Screen Time.',
+        );
       }
-      Alert.alert(
-        'Screen Time is off for Rally',
-        'Without it Rally can’t lock your apps, so phone-away points aren’t available. You can still put your phone down as a promise to your room, or turn it on in Settings › Screen Time.',
-      );
-    }
-    return run(() => rpc('set_phone_away', { p_session: session.id, p_on: true, p_mode: 'honor' }));
+    });
   };
 
   const emergencyUnlock = () =>
     session &&
-    run(async () => {
-      await Focus.stopLock('emergency').catch(() => {});
-      await rpc('report_lock_broken', { p_session: session.id, p_reason: 'emergency_unlock' });
-    });
+    run(() => unlockNow(session.id));
 
   const toggleFilm = async () => {
     if (!session) return;
@@ -264,7 +261,13 @@ export default function RoomScreen() {
         session &&
         Alert.alert('Leave this session?', 'It still counts if you were here for at least half of it.', [
           { text: 'Stay', style: 'cancel' },
-          { text: 'Leave', style: 'destructive', onPress: () => run(() => rpc('leave_session', { p_session: session.id })) },
+          { text: 'Leave', style: 'destructive', onPress: () =>
+              run(async () => {
+                await rpc('leave_session', { p_session: session.id });
+                await releaseLockFor(session.id);
+                await finishClip(session.id);
+              }),
+          },
         ])
       }
       onObjective={setObjective}

@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 
 import * as Focus from '../../modules/rally-focus';
 import { clockOffsetMs, focusProgress, formatClock, phaseOf, remainingMs, serverNow } from '@/core/timer';
+import { emergencyUnlock, putPhoneAway, releaseLockFor } from '@/features/lock';
 import { RoomView } from '@/features/room-view';
 import { useAuth, useUserId } from '@/lib/auth';
 import { rpc, supabase } from '@/lib/supabase';
@@ -48,8 +49,8 @@ export default function Solo() {
   const phase = rawPhase === 'done' ? 'idle' : rawPhase;
 
   useEffect(() => {
-    if (phase !== 'focus' && Focus.getLockState().locked) Focus.stopLock('ended').catch(() => {});
-  }, [phase]);
+    if (phase !== 'focus') releaseLockFor(session?.id);
+  }, [phase, session?.id]);
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -104,29 +105,24 @@ export default function Solo() {
         })
       }
       onJoin={() => {}}
-      onLeave={() => session && run(() => rpc('cancel_session', { p_session: session.id }))}
+      onLeave={() =>
+        session &&
+        run(async () => {
+          await rpc('cancel_session', { p_session: session.id });
+          await releaseLockFor(session.id);
+        })
+      }
       onObjective={(t) => session && phase !== 'idle' && run(() => rpc('set_session_objective', { p_session: session.id, p_objective: t }))}
       onTogglePhone={() =>
         session &&
         run(async () => {
           if (phoneAway) return rpc('set_phone_away', { p_session: session.id, p_on: false, p_mode: 'honor' });
-          if (Focus.isAvailable()) {
-            let st = Focus.getAuthorizationStatus();
-            if (st === 'notDetermined') st = await Focus.requestAuthorization();
-            if (st === 'approved') {
-              await Focus.startLock({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - (state.data?.offsetMs ?? 0)).toISOString(), roomName: 'Solo focus' });
-              return rpc('set_phone_away', { p_session: session.id, p_on: true, p_mode: 'screen_time' });
-            }
-          }
-          return rpc('set_phone_away', { p_session: session.id, p_on: true, p_mode: 'honor' });
+          return putPhoneAway({ sessionId: session.id, endsAtIso: new Date(Date.parse(session.ends_at) - (state.data?.offsetMs ?? 0)).toISOString(), roomName: 'Solo focus' });
         })
       }
       onEmergencyUnlock={() =>
         session &&
-        run(async () => {
-          await Focus.stopLock('emergency').catch(() => {});
-          await rpc('report_lock_broken', { p_session: session.id, p_reason: 'emergency_unlock' });
-        })
+        run(() => emergencyUnlock(session.id))
       }
       onReport={(goal) => session && run(() => rpc('report_result', { p_session: session.id, p_completed_goal: goal }))}
       onStartNext={() => session && run(() => rpc('start_session', { p_room: null, p_duration_seconds: session.duration_seconds, p_objective: '' }))}
