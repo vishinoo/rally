@@ -22,18 +22,37 @@ export * from './src/layout';
 export type LockAuthStatus = 'approved' | 'denied' | 'notDetermined' | 'unavailable';
 export type UnlockReason = 'ended' | 'emergency';
 
+/**
+ * 'block': only the apps, categories and sites the user picked are blocked (e.g. Instagram, YouTube).
+ * 'allow': everything is blocked except the apps the user allows ("strict").
+ * Apple keeps app identities private: lists are chosen in Apple's picker and live only on this device.
+ */
+export type LockMode = 'block' | 'allow';
+
+export interface SelectionCounts {
+  apps: number;
+  categories: number;
+  webDomains: number;
+}
+
+/** Most individual apps iOS will shield at once; past this, pick categories. */
+export const MAX_SHIELDED_APPS = 50;
+
 export interface StartLockOptions {
   sessionId: string;
   /** Server ends_at, already corrected by the client's measured clock offset. ISO 8601. */
   endsAtIso: string;
   /** Shown on the shield screen: "Locked in with <roomName>". */
   roomName?: string;
+  /** Default: the user's preferred mode (getPreferredMode). */
+  mode?: LockMode;
 }
 
 export interface LockState {
   locked: boolean;
   sessionId: string | null;
   endsAtIso: string | null;
+  mode: LockMode | null;
 }
 
 export interface StartCaptureOptions {
@@ -89,8 +108,11 @@ export class RallyFocusUnavailableError extends Error {
 interface NativeRallyFocus {
   getAuthorizationStatus(): LockAuthStatus;
   requestAuthorization(): Promise<LockAuthStatus>;
-  pickAllowedApps(): Promise<{ apps: number; categories: number }>;
-  startLock(sessionId: string, endsAtIso: string, roomName: string | null): Promise<void>;
+  pickApps(mode: LockMode): Promise<SelectionCounts>;
+  getSelectionCounts(mode: LockMode): SelectionCounts;
+  getPreferredMode(): LockMode;
+  setPreferredMode(mode: LockMode): void;
+  startLock(sessionId: string, endsAtIso: string, roomName: string | null, mode: LockMode): Promise<number>;
   stopLock(reason: UnlockReason): Promise<void>;
   getLockState(): Partial<LockState>;
   getCameraPermission(): Promise<'granted' | 'denied' | 'undetermined'>;
@@ -124,19 +146,43 @@ export async function requestAuthorization(): Promise<LockAuthStatus> {
   return native ? native.requestAuthorization() : 'unavailable';
 }
 
-/** Presents Apple's app picker so the user can choose apps that stay usable while locked. */
-export async function pickAllowedApps(): Promise<{ apps: number; categories: number }> {
-  return need().pickAllowedApps();
+const NO_SELECTION: SelectionCounts = { apps: 0, categories: 0, webDomains: 0 };
+
+/**
+ * Presents Apple's app picker for the block list ('block') or the allowed list ('allow').
+ * While a lock is running, a block list can only grow and the allowed list can't change.
+ */
+export async function pickApps(mode: LockMode): Promise<SelectionCounts> {
+  return need().pickApps(mode);
+}
+
+/** @deprecated use pickApps('allow') */
+export async function pickAllowedApps(): Promise<SelectionCounts> {
+  return pickApps('allow');
+}
+
+export function getSelectionCounts(mode: LockMode): SelectionCounts {
+  return native ? native.getSelectionCounts(mode) : NO_SELECTION;
+}
+
+/** The mode this device locks in unless a room requires strict. Default 'block'. */
+export function getPreferredMode(): LockMode {
+  return native ? native.getPreferredMode() : 'block';
+}
+
+export function setPreferredMode(mode: LockMode): void {
+  native?.setPreferredMode(mode);
 }
 
 /**
- * Blocks every app except Rally, Phone and the user's allowed apps until endsAtIso.
- * A system extension removes the block at endsAtIso even if Rally is not running.
- * Rejects if not authorized. Sessions shorter than 15 minutes still lock, but only
- * Rally itself (in the foreground) can unlock them on time.
+ * Blocks the user's block list ('block') or everything except Rally, Phone and the allowed
+ * apps ('allow') until endsAtIso. A system extension removes the block at endsAtIso even if
+ * Rally is not running. Rejects if not authorized, or in 'block' mode with an empty list.
+ * Sessions shorter than 15 minutes still lock, but only Rally itself (in the foreground)
+ * can unlock them on time. Resolves to the number of things blocked ('block'), else 0.
  */
-export async function startLock(opts: StartLockOptions): Promise<void> {
-  return need().startLock(opts.sessionId, opts.endsAtIso, opts.roomName ?? null);
+export async function startLock(opts: StartLockOptions): Promise<number> {
+  return need().startLock(opts.sessionId, opts.endsAtIso, opts.roomName ?? null, opts.mode ?? getPreferredMode());
 }
 
 /** Removes the block. Use 'emergency' for the 3-second-hold unlock (the app reports it to the room). */
@@ -146,7 +192,7 @@ export async function stopLock(reason: UnlockReason = 'ended'): Promise<void> {
 
 export function getLockState(): LockState {
   const s = native?.getLockState() ?? {};
-  return { locked: s.locked ?? false, sessionId: s.sessionId ?? null, endsAtIso: s.endsAtIso ?? null };
+  return { locked: s.locked ?? false, sessionId: s.sessionId ?? null, endsAtIso: s.endsAtIso ?? null, mode: s.mode ?? null };
 }
 
 // ------------------------------------------------------------------ capture
@@ -198,4 +244,21 @@ export function CameraPreview(props: ViewProps & { mirrored?: boolean }) {
 
 const NativePreview: React.ComponentType<ViewProps & { mirrored?: boolean }> | null = native
   ? requireNativeView('RallyFocus')
+  : null;
+
+// ------------------------------------------------------------------ selected apps view
+
+type SelectedAppsProps = ViewProps & { mode: LockMode; version?: number };
+
+/**
+ * Icons of the apps in the block or allowed list, drawn by iOS from private tokens.
+ * Bump `version` after pickApps resolves to refresh. Renders nothing when unavailable.
+ */
+export function SelectedApps(props: SelectedAppsProps) {
+  if (!NativeSelectedApps) return null;
+  return React.createElement(NativeSelectedApps, props);
+}
+
+const NativeSelectedApps: React.ComponentType<SelectedAppsProps> | null = native
+  ? requireNativeView('RallyFocus', 'SelectedAppsView')
   : null;

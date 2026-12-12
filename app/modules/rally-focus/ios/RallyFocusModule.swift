@@ -24,16 +24,28 @@ public final class RallyFocusModule: Module {
       await LockController.shared.requestAuthorization()
     }
 
-    AsyncFunction("pickAllowedApps") { () async throws -> [String: Int] in
+    AsyncFunction("pickApps") { (mode: String) async throws -> [String: Int] in
       guard let vc = await MainActor.run(body: { self.appContext?.utilities?.currentViewController() }) else {
         throw LockError.noViewController
       }
-      let r = await LockController.shared.pickAllowedApps(from: vc)
-      return ["apps": r.apps, "categories": r.categories]
+      return await LockController.shared.pickApps(LockMode(rawValue: mode) ?? .block, from: vc)
     }
 
-    AsyncFunction("startLock") { (sessionId: String, endsAtIso: String, roomName: String?) throws in
-      try LockController.shared.startLock(sessionId: sessionId, endsAtIso: endsAtIso, roomName: roomName)
+    Function("getSelectionCounts") { (mode: String) -> [String: Int] in
+      RallyShared.counts(LockMode(rawValue: mode) ?? .block)
+    }
+
+    Function("getPreferredMode") { () -> String in
+      RallyShared.preferredMode.rawValue
+    }
+
+    Function("setPreferredMode") { (mode: String) in
+      if let m = LockMode(rawValue: mode) { RallyShared.preferredMode = m }
+    }
+
+    AsyncFunction("startLock") { (sessionId: String, endsAtIso: String, roomName: String?, mode: String) throws -> Int in
+      try LockController.shared.startLock(
+        sessionId: sessionId, endsAtIso: endsAtIso, roomName: roomName, mode: LockMode(rawValue: mode) ?? .block)
     }
 
     AsyncFunction("stopLock") { (reason: String) in
@@ -75,9 +87,19 @@ public final class RallyFocusModule: Module {
 
     // MARK: view
 
+    // First view is the module's default (CameraPreview); others are looked up by name.
     View(CameraPreviewView.self) {
       Prop("mirrored") { (view: CameraPreviewView, mirrored: Bool?) in
         view.setMirrored(mirrored ?? true)
+      }
+    }
+
+    View(SelectedAppsView.self) {
+      Prop("mode") { (view: SelectedAppsView, mode: String?) in
+        view.setMode(mode ?? "block")
+      }
+      Prop("version") { (view: SelectedAppsView, version: Int?) in
+        view.setVersion(version ?? 0)
       }
     }
   }
