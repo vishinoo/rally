@@ -25,10 +25,10 @@ select ok(public.are_friends((select priya from ids), (select lena from ids)), '
 
 -- priya creates a vote-verified group challenge, threshold 2
 select public._t_as((select priya from ids));
-select throws_ok(format($$select public.create_challenge('Read 100 pages', '', 'reading', 'group', 'manual', null, now() + interval '7 days', 200, 'vote', 2, null, array[%L]::uuid[])$$,
+select throws_ok(format($$select public.create_challenge('Read 100 pages', '', 'reading', 'group', 'manual', null, now() + interval '7 days', 200, 'vote', 2, null, array[%L]::uuid[], null, false)$$,
   (select xavier from ids)), 'you can only challenge friends or room members', 'cannot challenge strangers');
 create temp table c on commit drop as select * from public.create_challenge('Read 100 pages', '', 'reading', 'group', 'manual', null,
-  now() + interval '7 days', 200, 'vote', 2, null, array[(select jonah from ids), (select lena from ids)]::uuid[]);
+  now() + interval '7 days', 200, 'vote', 2, null, array[(select jonah from ids), (select lena from ids)]::uuid[], null, false);
 select public._t_reset();
 grant select on c to authenticated;
 select is((select count(*)::int from public.challenge_participants where challenge_id = (select id from c)), 3, 'creator + 2 invitees');

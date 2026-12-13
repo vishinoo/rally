@@ -103,7 +103,7 @@ select public.close_due_sessions(); -- idempotent
 -- 10. points awarded exactly once
 select is((select count(*)::int from public.point_transactions where reason = 'session_completed' and source_key = (select id::text from s)), 4,
   'each participant got session points exactly once');
-select is((select total_points from public.profiles where id = (select theo from ids)), 20 + 30 + 15 + 5,
+select is((select total_points from public.profiles where id = (select theo from ids)), 100 + 20 + 30 + 15 + 5,
   'theo: session + goal + verified phone lock + first study day');
 
 -- 11. leaderboard reflects it

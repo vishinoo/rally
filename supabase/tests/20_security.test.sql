@@ -28,7 +28,7 @@ select public._t_reset();
 -- duplicate rewards are impossible at the ledger level
 select ok(public.award_points((select alice from ids), 20, 'session_completed', 'sess-1'), 'first award succeeds');
 select ok(not public.award_points((select alice from ids), 20, 'session_completed', 'sess-1'), 'duplicate award is ignored');
-select is((select total_points from public.profiles where id = (select alice from ids)), 20, 'points counted once');
+select is((select total_points from public.profiles where id = (select alice from ids)), 100 + 20, 'points counted once (on top of 100 starter points)');
 
 -- room privacy
 select public._t_as((select alice from ids));
