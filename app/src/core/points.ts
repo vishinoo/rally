@@ -11,7 +11,6 @@ export const POINTS = {
   phoneAwayKept: 15,
   streakDay: 5,
   streakWeekBonus: 50,
-  challengeJoined: 10,
 } as const;
 
 /** A session counts when the participant was present for at least half of it. */
@@ -70,8 +69,8 @@ export const POINTS_EXPLAINER = [
   `Goal confirmed +${POINTS.goalConfirmed}`,
   `Phone kept away +${POINTS.phoneAwayKept}`,
   `New study day +${POINTS.streakDay}, and +${POINTS.streakWeekBonus} every 7 days in a row`,
-  `Joining a group challenge +${POINTS.challengeJoined}`,
-  'Verified challenge: its reward',
+  'Everyone starts with 100 points to put at stake',
+  'Win a challenge: + the points at stake. Miss it: − the points at stake (never below 0)',
   'Time in a room without finishing a session earns nothing.',
   'Points have no cash value.',
 ];

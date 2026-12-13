@@ -46,7 +46,7 @@ export const objectiveSchema = z.string().trim().max(140, 'Keep it under 140 cha
 export const statusUpdateSchema = z.string().trim().min(1).max(280);
 
 export const CHALLENGE_FORMATS = ['individual', 'head_to_head', 'group', 'weekly', 'streak'] as const;
-export const CHALLENGE_METRICS = ['manual', 'focus_minutes', 'sessions', 'streak_days'] as const;
+export const CHALLENGE_METRICS = ['focus_minutes', 'daily_minutes', 'sessions', 'streak_days', 'count', 'manual'] as const;
 export const VERIFICATION_METHODS = ['self', 'written', 'image', 'vote'] as const;
 
 export const createChallengeSchema = z
@@ -56,8 +56,10 @@ export const createChallengeSchema = z
     category: z.string().min(1),
     format: z.enum(CHALLENGE_FORMATS),
     metric: z.enum(CHALLENGE_METRICS),
-    target: z.coerce.number().positive().optional(),
-    deadlineDays: z.coerce.number().int().min(1).max(60),
+    /** hours for focus_minutes and daily_minutes, otherwise the raw count */
+    target: z.coerce.number().positive().max(100000).optional(),
+    unit: z.string().trim().max(20),
+    duration: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(14), z.literal(30), z.literal('sunday')]),
     reward_points: z.coerce.number().int().min(0).max(1000),
     verification: z.enum(VERIFICATION_METHODS),
     vote_threshold: z.coerce.number().int().min(1).max(50),
@@ -68,6 +70,14 @@ export const createChallengeSchema = z
     message: 'Set a target for measured challenges',
     path: ['target'],
   })
+  .refine((v) => v.metric !== 'count' || v.unit.length > 0, {
+    message: 'What are you counting? (pages, lectures, workouts…)',
+    path: ['unit'],
+  })
+  .refine((v) => v.metric !== 'daily_minutes' || (v.target ?? 0) <= 16, {
+    message: 'At most 16 hours a day',
+    path: ['target'],
+  })
   .refine((v) => v.format !== 'head_to_head' || v.invitees.length > 0, {
     message: 'Pick at least one friend to challenge',
     path: ['invitees'],
@@ -76,16 +86,18 @@ export type CreateChallengeInput = z.infer<typeof createChallengeSchema>;
 
 export const FORMAT_LABELS: Record<(typeof CHALLENGE_FORMATS)[number], string> = {
   individual: 'Individual goal',
-  head_to_head: 'Head-to-head',
-  group: 'Group challenge',
+  head_to_head: 'First to finish wins',
+  group: 'Everyone who hits it wins',
   weekly: 'Weekly challenge',
   streak: 'Streak challenge',
 };
 export const METRIC_LABELS: Record<(typeof CHALLENGE_METRICS)[number], string> = {
-  manual: 'I report it',
-  focus_minutes: 'Focus minutes (measured)',
-  sessions: 'Focus sessions (measured)',
-  streak_days: 'Streak days (measured)',
+  focus_minutes: 'Total hours',
+  daily_minutes: 'Hours every day',
+  sessions: 'Focus sessions',
+  streak_days: 'Days in a row',
+  count: 'Count something',
+  manual: 'Done / not done',
 };
 export const VERIFICATION_LABELS: Record<(typeof VERIFICATION_METHODS)[number], string> = {
   self: 'Self-reported',

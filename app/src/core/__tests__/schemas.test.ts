@@ -3,7 +3,7 @@ import { createChallengeSchema, usernameSchema } from '../schemas';
 
 const base = {
   title: 'Finish 100 pages', description: '', category: 'reading', format: 'individual', metric: 'manual',
-  deadlineDays: 7, reward_points: 100, verification: 'self', vote_threshold: 2, invitees: [], room_id: null,
+  duration: 7, unit: '', reward_points: 100, verification: 'self', vote_threshold: 2, invitees: [], room_id: null,
 };
 
 describe('schemas', () => {
@@ -15,6 +15,12 @@ describe('schemas', () => {
   it('requires a target for measured challenges', () => {
     expect(createChallengeSchema.safeParse({ ...base, metric: 'focus_minutes' }).success).toBe(false);
     expect(createChallengeSchema.safeParse({ ...base, metric: 'focus_minutes', target: 900 }).success).toBe(true);
+  });
+  it('counted challenges need a unit; daily hours are capped', () => {
+    expect(createChallengeSchema.safeParse({ ...base, metric: 'count', target: 100 }).success).toBe(false);
+    expect(createChallengeSchema.safeParse({ ...base, metric: 'count', target: 100, unit: 'pages' }).success).toBe(true);
+    expect(createChallengeSchema.safeParse({ ...base, metric: 'daily_minutes', target: 20 }).success).toBe(false);
+    expect(createChallengeSchema.safeParse({ ...base, metric: 'daily_minutes', target: 2, duration: 'sunday' }).success).toBe(true);
   });
   it('requires an opponent for head-to-head', () => {
     expect(createChallengeSchema.safeParse({ ...base, format: 'head_to_head' }).success).toBe(false);
