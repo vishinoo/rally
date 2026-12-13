@@ -34,7 +34,8 @@ function text(type: string, who: string, p: Record<string, unknown>): { title: s
     case 'group_session_completed': return { title: 'Break time', body: `Session finished in ${room}. Check in on your goal.` };
     case 'challenge_invite': return { title: 'New challenge', body: `${who} challenged you: ${title}.` };
     case 'challenge_accepted': return { title: 'Challenge accepted', body: `${who} accepted ${title}.` };
-    case 'challenge_completed': return { title: 'Challenge complete', body: `${title} is complete.` };
+    case 'challenge_completed': return { title: 'Challenge update', body: `${who} finished ${title}${p.points ? ` and won ${p.points} points` : ''}.` };
+    case 'challenge_lost': return { title: 'Challenge missed', body: `You missed ${title}${p.points ? `: −${p.points} points` : ''}.` };
     case 'vote_requested': return { title: 'Your vote is needed', body: `${who} submitted proof for ${title}.` };
     case 'submission_rejected': return { title: 'Proof not approved', body: `Your proof for ${title} wasn't approved. You can submit again.` };
     case 'goal_confirm_requested': return { title: 'Confirm a goal', body: `${who} says they finished “${p.objective || 'their goal'}”. You were there: confirm it?` };

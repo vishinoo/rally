@@ -14,7 +14,8 @@ export function notificationText(n: Pick<Notification, 'type' | 'payload'>, acto
     case 'group_session_completed': return `Session finished in ${room}. Check in on your goal.`;
     case 'challenge_invite': return `${who} challenged you: ${title}.`;
     case 'challenge_accepted': return `${who} accepted ${title}.`;
-    case 'challenge_completed': return `${title} is complete.`;
+    case 'challenge_completed': return `${who} finished ${title}${p.points ? ` and won ${p.points} points` : ''}.`;
+    case 'challenge_lost': return `You missed ${title}${p.points ? `: −${p.points} points` : ''}.`;
     case 'vote_requested': return `${who} submitted proof for ${title}. Your vote is needed.`;
     case 'submission_rejected': return `Your proof for ${title} wasn't approved. You can submit again.`;
     case 'goal_confirm_requested': return `${who} says they finished “${p.objective || 'their goal'}”. You were there: confirm it?`;

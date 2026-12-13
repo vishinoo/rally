@@ -60,8 +60,14 @@ Everyone can succeed, and everyone can fail. A stake of 0 is a friendly challeng
 ## Categories
 
 - Study is the launch domain.
-- Fitness, lifestyle, personal growth and social categories exist as data with templates, behind a "More" switch in challenge creation.
+- Fitness, lifestyle, growth and social categories exist as data with templates. Challenge creation opens on Study; the other domains are one tap away.
 - They use counted or manual metrics with proof, because nothing measures them automatically yet.
+
+## Session history
+
+- `my_session_history(p_before, p_limit)` returns your finished sessions, newest first, 50 at a time.
+- It is a SECURITY DEFINER function so sessions in rooms you have since left still show.
+- The app groups them by day on the History screen (Me → Session history).
 
 ## Not built (on purpose)
 
