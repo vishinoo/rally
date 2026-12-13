@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import type { StakeSummary } from '@/core/stakes';
 import { clockOffsetMs } from '@/core/timer';
 import { useUserId } from './auth';
 import { rpc, supabase } from './supabase';
@@ -56,6 +57,9 @@ export const qk = {
   weekly: (roomId?: string | null) => ['weekly', roomId ?? 'me'] as const,
   friendsOverview: ['friends', 'overview'] as const,
   goalVotes: (sessionId: string) => ['session', sessionId, 'goal-votes'] as const,
+  /** under qk.challenge(id), so invalidating the challenge refreshes it */
+  challengeBoard: (id: string) => ['challenge', id, 'board'] as const,
+  pointsSummary: ['points', 'summary'] as const,
 };
 
 // ---------------------------------------------------------------- rooms
@@ -405,8 +409,12 @@ export function useChallenge(id: string) {
         qc.invalidateQueries({ queryKey: qk.challenge(id) }),
       )
       .on('postgres_changes', { event: '*', schema: 'public', table: 'challenge_votes' }, () => qc.invalidateQueries({ queryKey: qk.challenge(id) }))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'challenge_participants', filter: `challenge_id=eq.${id}` }, () =>
-        qc.invalidateQueries({ queryKey: qk.challenge(id) }),
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'challenge_participants', filter: `challenge_id=eq.${id}` }, () => {
+        qc.invalidateQueries({ queryKey: qk.challenge(id) });
+        qc.invalidateQueries({ queryKey: qk.pointsSummary });
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'challenge_logs', filter: `challenge_id=eq.${id}` }, () =>
+        qc.invalidateQueries({ queryKey: qk.challengeBoard(id) }),
       )
       .subscribe();
     return () => {
@@ -446,6 +454,42 @@ export function useChallengeProgress(challengeId: string, userId: string, enable
     queryKey: ['challenge', challengeId, 'progress', userId],
     enabled: enabled && !!challengeId && !!userId,
     queryFn: () => rpc<number | null>('challenge_progress', { p_challenge: challengeId, p_user: userId }),
+  });
+}
+
+export interface BoardRow {
+  user_id: string;
+  status: ChallengeParticipant['status'];
+  progress: number | null;
+  required: number | null;
+  points_delta: number | null;
+}
+
+/**
+ * Everyone's progress on a challenge. Settles first (refresh_challenge), so a
+ * reached target or a passed deadline shows the result as soon as you look.
+ */
+export function useChallengeBoard(challengeId: string, enabled = true) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: qk.challengeBoard(challengeId),
+    enabled: enabled && !!challengeId,
+    queryFn: async () => {
+      // Writes only when something changed, so the realtime refetch it may cause doesn't loop.
+      await rpc<null>('refresh_challenge', { p_challenge: challengeId }).catch(() => null);
+      const rows = await rpc<BoardRow[]>('challenge_board', { p_challenge: challengeId });
+      qc.invalidateQueries({ queryKey: qk.pointsSummary });
+      return rows;
+    },
+  });
+}
+
+/** Your points: total, free to stake, at stake, and your won/lost record. */
+export function usePointsSummary(enabled = true) {
+  return useQuery({
+    queryKey: qk.pointsSummary,
+    enabled,
+    queryFn: () => rpc<StakeSummary>('points_summary'),
   });
 }
 

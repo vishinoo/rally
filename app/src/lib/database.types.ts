@@ -97,16 +97,42 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"challenge_participants": {
+                },"challenge_logs": {
                   Row: {
-                    "challenge_id": string,"completed_at": string | null,"invited_by": string | null,"responded_at": string | null,"status": Database["public"]['Enums']["participant_status"],"user_id": string
+                    "amount": number,"challenge_id": string,"created_at": string,"id": string,"note": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "challenge_id": string,"completed_at"?: string | null,"invited_by"?: string | null,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id": string
+                    "amount": number,"challenge_id": string,"created_at"?: string,"id"?: string,"note"?: string,"user_id": string
                   }
                   Update: {
-                    "challenge_id"?: string,"completed_at"?: string | null,"invited_by"?: string | null,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id"?: string
+                    "amount"?: number,"challenge_id"?: string,"created_at"?: string,"id"?: string,"note"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "challenge_logs_challenge_id_fkey"
+      columns: ["challenge_id"]
+isOneToOne: false
+      referencedRelation: "challenges"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "challenge_logs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"challenge_participants": {
+                  Row: {
+                    "challenge_id": string,"completed_at": string | null,"invited_by": string | null,"points_delta": number | null,"responded_at": string | null,"status": Database["public"]['Enums']["participant_status"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "challenge_id": string,"completed_at"?: string | null,"invited_by"?: string | null,"points_delta"?: number | null,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id": string
+                  }
+                  Update: {
+                    "challenge_id"?: string,"completed_at"?: string | null,"invited_by"?: string | null,"points_delta"?: number | null,"responded_at"?: string | null,"status"?: Database["public"]['Enums']["participant_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -183,14 +209,14 @@ isOneToOne: false
                   ]
                 },"challenges": {
                   Row: {
-                    "category_id": string,"created_at": string,"creator_id": string,"deadline": string,"description": string,"format": Database["public"]['Enums']["challenge_format"],"id": string,"metric": Database["public"]['Enums']["challenge_metric"],"reward_points": number,"room_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["challenge_status"],"target": number | null,"title": string,"verification": Database["public"]['Enums']["verification_method"],"vote_threshold": number
+                    "at_stake": boolean,"category_id": string,"created_at": string,"creator_id": string,"deadline": string,"description": string,"format": Database["public"]['Enums']["challenge_format"],"id": string,"metric": Database["public"]['Enums']["challenge_metric"],"reward_points": number,"room_id": string | null,"settled_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["challenge_status"],"target": number | null,"title": string,"unit": string | null,"verification": Database["public"]['Enums']["verification_method"],"vote_threshold": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id": string,"created_at"?: string,"creator_id": string,"deadline": string,"description"?: string,"format"?: Database["public"]['Enums']["challenge_format"],"id"?: string,"metric"?: Database["public"]['Enums']["challenge_metric"],"reward_points"?: number,"room_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["challenge_status"],"target"?: number | null,"title": string,"verification"?: Database["public"]['Enums']["verification_method"],"vote_threshold"?: number
+                    "at_stake"?: boolean,"category_id": string,"created_at"?: string,"creator_id": string,"deadline": string,"description"?: string,"format"?: Database["public"]['Enums']["challenge_format"],"id"?: string,"metric"?: Database["public"]['Enums']["challenge_metric"],"reward_points"?: number,"room_id"?: string | null,"settled_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["challenge_status"],"target"?: number | null,"title": string,"unit"?: string | null,"verification"?: Database["public"]['Enums']["verification_method"],"vote_threshold"?: number
                   }
                   Update: {
-                    "category_id"?: string,"created_at"?: string,"creator_id"?: string,"deadline"?: string,"description"?: string,"format"?: Database["public"]['Enums']["challenge_format"],"id"?: string,"metric"?: Database["public"]['Enums']["challenge_metric"],"reward_points"?: number,"room_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["challenge_status"],"target"?: number | null,"title"?: string,"verification"?: Database["public"]['Enums']["verification_method"],"vote_threshold"?: number
+                    "at_stake"?: boolean,"category_id"?: string,"created_at"?: string,"creator_id"?: string,"deadline"?: string,"description"?: string,"format"?: Database["public"]['Enums']["challenge_format"],"id"?: string,"metric"?: Database["public"]['Enums']["challenge_metric"],"reward_points"?: number,"room_id"?: string | null,"settled_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["challenge_status"],"target"?: number | null,"title"?: string,"unit"?: string | null,"verification"?: Database["public"]['Enums']["verification_method"],"vote_threshold"?: number
                   }
                   Relationships: [
                     {
@@ -365,14 +391,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string,"challenges_completed": number,"created_at": string,"current_streak": number,"display_name": string,"id": string,"institution": string | null,"interests": (string)[],"is_admin": boolean,"last_study_date": string | null,"longest_streak": number,"onboarded_at": string | null,"recap_opt_in": boolean,"sessions_completed": number,"timezone": string,"total_focus_seconds": number,"total_points": number,"updated_at": string,"username": string,"weekly_goal_minutes": number | null
+                    "avatar_path": string | null,"bio": string,"challenges_completed": number,"challenges_failed": number,"created_at": string,"current_streak": number,"display_name": string,"id": string,"institution": string | null,"interests": (string)[],"is_admin": boolean,"last_study_date": string | null,"longest_streak": number,"onboarded_at": string | null,"recap_opt_in": boolean,"sessions_completed": number,"timezone": string,"total_focus_seconds": number,"total_points": number,"updated_at": string,"username": string,"weekly_goal_minutes": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id": string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username": string,"weekly_goal_minutes"?: number | null
+                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"challenges_failed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id": string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username": string,"weekly_goal_minutes"?: number | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id"?: string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username"?: string,"weekly_goal_minutes"?: number | null
+                    "avatar_path"?: string | null,"bio"?: string,"challenges_completed"?: number,"challenges_failed"?: number,"created_at"?: string,"current_streak"?: number,"display_name"?: string,"id"?: string,"institution"?: string | null,"interests"?: (string)[],"is_admin"?: boolean,"last_study_date"?: string | null,"longest_streak"?: number,"onboarded_at"?: string | null,"recap_opt_in"?: boolean,"sessions_completed"?: number,"timezone"?: string,"total_focus_seconds"?: number,"total_points"?: number,"updated_at"?: string,"username"?: string,"weekly_goal_minutes"?: number | null
                   }
                   Relationships: [
                     
@@ -635,6 +661,12 @@ isOneToOne: false
 "are_friends":
 { Args: { "a": string,"b": string }; Returns: boolean
                            },
+"auto_complete_measured":
+{ Args: { "p_challenge"?: string }; Returns: number
+                           },
+"available_points":
+{ Args: { "p_user": string }; Returns: number
+                           },
 "award_points":
 { Args: { "p_amount": number,"p_reason": string,"p_source_key": string,"p_user": string }; Returns: boolean
                            },
@@ -665,7 +697,18 @@ isOneToOne: false
 "cast_vote":
 { Args: { "p_approve": boolean,"p_submission": string }; Returns: Json
                            },
+"challenge_board":
+{ Args: { "p_challenge": string }; Returns: {
+              "points_delta": number,"progress": number,"required": number,"status": Database["public"]['Enums']["participant_status"],"user_id": string
+            }[]
+                           },
+"challenge_measured_success":
+{ Args: { "p_challenge": string,"p_user": string }; Returns: boolean
+                           },
 "challenge_progress":
+{ Args: { "p_challenge": string,"p_user": string }; Returns: number
+                           },
+"challenge_required_days":
 { Args: { "p_challenge": string,"p_user": string }; Returns: number
                            },
 "check_achievements":
@@ -681,8 +724,9 @@ isOneToOne: false
 { Args: { "p_approve": boolean,"p_session": string,"p_user": string }; Returns: Json
                            },
 "create_challenge":
-{ Args: { "p_category": string,"p_deadline": string,"p_description": string,"p_format": Database["public"]['Enums']["challenge_format"],"p_invitees"?: (string)[],"p_metric": Database["public"]['Enums']["challenge_metric"],"p_reward_points": number,"p_room"?: string,"p_starts_at"?: string,"p_target": number,"p_title": string,"p_verification": Database["public"]['Enums']["verification_method"],"p_vote_threshold"?: number }; Returns: {
-              "category_id": string,
+{ Args: { "p_at_stake"?: boolean,"p_category": string,"p_deadline": string,"p_description": string,"p_format": Database["public"]['Enums']["challenge_format"],"p_invitees"?: (string)[],"p_metric": Database["public"]['Enums']["challenge_metric"],"p_reward_points": number,"p_room"?: string,"p_starts_at"?: string,"p_target": number,"p_title": string,"p_unit"?: string,"p_verification": Database["public"]['Enums']["verification_method"],"p_vote_threshold"?: number }; Returns: {
+              "at_stake": boolean,
+"category_id": string,
 "created_at": string,
 "creator_id": string,
 "deadline": string,
@@ -692,10 +736,12 @@ isOneToOne: false
 "metric": Database["public"]['Enums']["challenge_metric"],
 "reward_points": number,
 "room_id": string | null,
+"settled_at": string | null,
 "starts_at": string,
 "status": Database["public"]['Enums']["challenge_status"],
 "target": number | null,
 "title": string,
+"unit": string | null,
 "verification": Database["public"]['Enums']["verification_method"],
 "vote_threshold": number
             }
@@ -854,6 +900,9 @@ isOneToOne: false
 "log_activity":
 { Args: { "p_actor": string,"p_payload"?: Json,"p_room": string,"p_type": string }; Returns: undefined
                            },
+"log_challenge_progress":
+{ Args: { "p_amount": number,"p_challenge": string,"p_note"?: string }; Returns: number
+                           },
 "log_recap":
 { Args: { "p_focus_seconds": number,"p_lockin": string,"p_people": number,"p_shared_to"?: string }; Returns: {
               "created_at": string,
@@ -877,6 +926,11 @@ isOneToOne: false
 "moderate_member":
 { Args: { "p_action": string,"p_room": string,"p_user": string }; Returns: undefined
                            },
+"my_session_history":
+{ Args: { "p_before"?: string,"p_limit"?: number }; Returns: {
+              "completed_goal": boolean,"duration_seconds": number,"focused_seconds": number,"goal_status": string,"lock_broken": boolean,"objective": string,"phone_away_kept": boolean,"room_id": string,"room_name": string,"session_id": string,"starts_at": string
+            }[]
+                           },
 "notify":
 { Args: { "p_actor": string,"p_payload"?: Json,"p_type": string,"p_user": string }; Returns: undefined
                            },
@@ -885,11 +939,17 @@ isOneToOne: false
               "approvals": number,"avatar_path": string,"closes_at": string,"display_name": string,"needed": number,"objective": string,"room_id": string,"room_name": string,"session_id": string,"user_id": string,"username": string
             }[]
                            },
+"points_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "recap_manifest":
 { Args: { "p_lockin": string }; Returns: Json
                            },
 "record_invite_shared":
 { Args: { "p_room": string }; Returns: undefined
+                           },
+"refresh_challenge":
+{ Args: { "p_challenge": string }; Returns: undefined
                            },
 "register_clip":
 { Args: { "p_frames": number,"p_path": string,"p_session": string }; Returns: undefined
@@ -935,6 +995,9 @@ isOneToOne: false
       } },
 "require_auth":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"require_stake":
+{ Args: { "p_challenge": string,"p_user": string }; Returns: undefined
                            },
 "resolve_goal":
 { Args: { "p_session": string,"p_status": string,"p_user": string }; Returns: undefined
@@ -998,6 +1061,15 @@ isOneToOne: false
 "set_session_objective":
 { Args: { "p_objective": string,"p_session": string }; Returns: undefined
                            },
+"settle_challenge":
+{ Args: { "p_challenge": string }; Returns: boolean
+                           },
+"settle_loss":
+{ Args: { "p_challenge": string,"p_user": string }; Returns: undefined
+                           },
+"settle_win":
+{ Args: { "p_challenge": string,"p_user": string }; Returns: undefined
+                           },
 "start_session":
 { Args: { "p_break_seconds"?: number,"p_duration_seconds": number,"p_objective"?: string,"p_room": string }; Returns: {
               "break_ends_at": string,
@@ -1049,7 +1121,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "challenge_format": "individual"|"head_to_head"|"group"|"weekly"|"streak","challenge_metric": "manual"|"focus_minutes"|"sessions"|"streak_days","challenge_status": "open"|"completed"|"expired"|"cancelled","friendship_status": "pending"|"accepted"|"declined","participant_status": "invited"|"accepted"|"declined"|"completed"|"failed","phone_away_mode": "honor"|"screen_time","room_role": "owner"|"moderator"|"member","room_visibility": "private"|"public","session_status": "active"|"break"|"completed"|"cancelled","submission_verdict": "pending"|"approved"|"rejected","verification_method": "self"|"written"|"image"|"vote"
+            "challenge_format": "individual"|"head_to_head"|"group"|"weekly"|"streak","challenge_metric": "manual"|"focus_minutes"|"sessions"|"streak_days"|"daily_minutes"|"count","challenge_status": "open"|"completed"|"expired"|"cancelled","friendship_status": "pending"|"accepted"|"declined","participant_status": "invited"|"accepted"|"declined"|"completed"|"failed","phone_away_mode": "honor"|"screen_time","room_role": "owner"|"moderator"|"member","room_visibility": "private"|"public","session_status": "active"|"break"|"completed"|"cancelled","submission_verdict": "pending"|"approved"|"rejected","verification_method": "self"|"written"|"image"|"vote"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1169,7 +1241,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "challenge_format": ["individual", "head_to_head", "group", "weekly", "streak"],"challenge_metric": ["manual", "focus_minutes", "sessions", "streak_days"],"challenge_status": ["open", "completed", "expired", "cancelled"],"friendship_status": ["pending", "accepted", "declined"],"participant_status": ["invited", "accepted", "declined", "completed", "failed"],"phone_away_mode": ["honor", "screen_time"],"room_role": ["owner", "moderator", "member"],"room_visibility": ["private", "public"],"session_status": ["active", "break", "completed", "cancelled"],"submission_verdict": ["pending", "approved", "rejected"],"verification_method": ["self", "written", "image", "vote"]
+            "challenge_format": ["individual", "head_to_head", "group", "weekly", "streak"],"challenge_metric": ["manual", "focus_minutes", "sessions", "streak_days", "daily_minutes", "count"],"challenge_status": ["open", "completed", "expired", "cancelled"],"friendship_status": ["pending", "accepted", "declined"],"participant_status": ["invited", "accepted", "declined", "completed", "failed"],"phone_away_mode": ["honor", "screen_time"],"room_role": ["owner", "moderator", "member"],"room_visibility": ["private", "public"],"session_status": ["active", "break", "completed", "cancelled"],"submission_verdict": ["pending", "approved", "rejected"],"verification_method": ["self", "written", "image", "vote"]
           }
         }
 } as const
