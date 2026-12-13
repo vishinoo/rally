@@ -3,6 +3,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { winRate } from '@/core/stakes';
 import { formatDuration } from '@/core/timer';
 import { useUserId } from '@/lib/auth';
 import { qk, useFriendships, useProfileByUsername } from '@/lib/queries';
@@ -86,7 +87,11 @@ export default function ProfileScreen() {
 
       <Row gap={10}>
         <Stat value={p.total_points.toLocaleString()} label="Points" />
-        <Stat value={`${p.current_streak}d`} label="Streak" />
+        <Stat value={`${p.current_streak}d`} label={`Streak · best ${p.longest_streak}d`} />
+      </Row>
+      <Row gap={10}>
+        <Stat value={`${p.challenges_completed}–${p.challenges_failed}`} label="Challenges won–lost" />
+        <Stat value={winRate(p.challenges_completed, p.challenges_failed) != null ? `${winRate(p.challenges_completed, p.challenges_failed)}%` : '—'} label="Win rate" />
       </Row>
       <Row gap={10}>
         <Stat value={formatDuration(p.total_focus_seconds)} label="Focused" />

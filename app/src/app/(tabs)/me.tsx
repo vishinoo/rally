@@ -6,11 +6,12 @@ import { Alert, Pressable, RefreshControl, Share, Switch, View } from 'react-nat
 
 import * as Focus from '../../../modules/rally-focus';
 import { weekProgress } from '@/core/goals';
+import { signedPoints, winRate } from '@/core/stakes';
 import { formatDuration } from '@/core/timer';
 import { timeAgo } from '@/features/activity';
 import { useAuth, useUserId } from '@/lib/auth';
 import { friendUrl } from '@/lib/links';
-import { useAchievements, useLedger, useWeeklyProgress } from '@/lib/queries';
+import { useAchievements, useLeaderboard, useLedger, usePointsSummary, useWeeklyProgress } from '@/lib/queries';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { nameOf } from '@/lib/types';
 import { Avatar, Button, Card, Divider, Pill, ProgressBar, Row, Screen, SectionHeader, Stat, T } from '@/ui/kit';
@@ -25,7 +26,9 @@ const LEDGER_LABELS: Record<string, string> = {
   streak_day: 'Study streak day',
   streak_week: 'Seven-day streak bonus',
   challenge_joined: 'Joined a challenge',
-  challenge_completed: 'Completed a challenge',
+  challenge_completed: 'Won a challenge',
+  challenge_lost: 'Missed a challenge',
+  starter: 'Starter points',
 };
 
 function LinkRow({ icon, label, detail, onPress }: { icon: string; label: string; detail?: string; onPress: () => void }) {
@@ -48,6 +51,9 @@ export default function Me() {
   const week = useWeeklyProgress();
   const achievements = useAchievements(uid);
   const ledger = useLedger(uid);
+  const points = usePointsSummary(!!uid);
+  const board = useLeaderboard('friends', 'all');
+  const rank = board.data?.find((r) => r.user_id === uid)?.rank;
   const [refreshing, setRefreshing] = useState(false);
   const [savingRecap, setSavingRecap] = useState(false);
 
@@ -105,8 +111,15 @@ export default function Me() {
       </Row>
 
       <Row gap={10}>
-        <Stat value={profile.total_points.toLocaleString()} label="Points" />
+        <Stat value={profile.total_points.toLocaleString()} label={points.data ? `Points · ${points.data.at_stake} at stake` : 'Points'} />
         <Stat value={`${profile.current_streak}d`} label={`Streak · best ${profile.longest_streak}d`} />
+      </Row>
+      <Row gap={10}>
+        <Stat value={rank ? `#${rank}` : '—'} label="Rank among friends" />
+        <Stat
+          value={`${profile.challenges_completed}–${profile.challenges_failed}`}
+          label={winRate(profile.challenges_completed, profile.challenges_failed) != null ? `Won–lost · ${winRate(profile.challenges_completed, profile.challenges_failed)}% wins` : 'Won–lost'}
+        />
       </Row>
       <Row gap={10}>
         <Stat value={formatDuration((week.data?.minutes ?? 0) * 60)} label="Focus this week" />
@@ -127,7 +140,7 @@ export default function Me() {
         )}
       </Card>
       <T v="caption" color={colors.muted}>
-        {formatDuration(profile.total_focus_seconds)} focused all time · {profile.challenges_completed} challenges completed. Points are for bragging rights only.
+        {formatDuration(profile.total_focus_seconds)} focused all time · {profile.challenges_completed} challenges won. Points are virtual: bragging rights only.
       </T>
 
       <SectionHeader title="Achievements" />
@@ -158,7 +171,7 @@ export default function Me() {
                   <T v="label">{LEDGER_LABELS[t.reason] ?? t.reason}</T>
                   <T v="caption" color={colors.muted}>{timeAgo(t.created_at)}</T>
                 </View>
-                <T v="label" color={colors.forest}>+{t.amount}</T>
+                <T v="label" color={t.amount < 0 ? colors.danger : colors.forest}>{signedPoints(t.amount)}</T>
               </Row>
             </View>
           ))
@@ -168,6 +181,8 @@ export default function Me() {
       <SectionHeader title="Settings" />
       <Card style={{ paddingVertical: 4 }}>
         <LinkRow icon="person.2" label="Friends" onPress={() => router.push('/friends')} />
+        <Divider />
+        <LinkRow icon="clock.arrow.circlepath" label="Session history" onPress={() => router.push('/history')} />
         <Divider />
         <LinkRow icon="bell" label="Notifications" onPress={() => router.push('/notifications')} />
         <Divider />
