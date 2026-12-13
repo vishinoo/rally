@@ -1,6 +1,6 @@
 -- Points at stake: the "Midterm Grind" loop, first-to-finish, counted, daily, proof with grace.
 begin;
-select plan(32);
+select plan(34);
 
 create temp table ids as select
   public._t_user('v@example.test', 'vishnu') as vishnu,
@@ -149,6 +149,12 @@ update public.challenges set deadline = now() - interval '49 hours' where id = (
 select public.settle_challenge((select id from pf));
 select is((select status::text from public.challenge_participants where challenge_id = (select id from pf) and user_id = (select maya from ids)), 'failed', 'no votes after the grace period is a loss');
 select is((select status::text from public.challenges where id = (select id from pf)), 'expired', 'nobody finished: expired');
+
+-- ---------------------------------------------------------------- history
+select public._t_as((select jason from ids));
+select is((select count(*)::int from public.my_session_history()), 2, 'history lists your finished sessions');
+select is((select sum(focused_seconds)::int from public.my_session_history()), 480 * 60, 'with the time you focused');
+select public._t_reset();
 
 select * from finish();
 rollback;

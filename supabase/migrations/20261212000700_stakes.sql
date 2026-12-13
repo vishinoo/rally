@@ -479,3 +479,24 @@ grant execute on function
   public.points_summary(), public.refresh_challenge(uuid), public.challenge_board(uuid),
   public.log_challenge_progress(uuid, numeric, text)
 to authenticated;
+
+-- ---------------------------------------------------------------- session history
+-- Your own finished sessions, including rooms you have since left (which RLS would hide).
+create or replace function public.my_session_history(p_before timestamptz default null, p_limit integer default 50)
+returns table (session_id uuid, room_id uuid, room_name text, starts_at timestamptz, duration_seconds integer,
+               focused_seconds integer, objective text, goal_status text, completed_goal boolean,
+               phone_away_kept boolean, lock_broken boolean)
+language sql stable security definer set search_path = '' as $$
+  select s.id, s.room_id, r.name, s.starts_at, s.duration_seconds, fp.focused_seconds, fp.objective,
+         fp.goal_status::text, fp.completed_goal, fp.phone_away_kept, fp.lock_broken_at is not null
+    from public.focus_participants fp
+    join public.focus_sessions s on s.id = fp.session_id
+    left join public.rooms r on r.id = s.room_id
+   where fp.user_id = public.require_auth()
+     and fp.finalized_at is not null
+     and (p_before is null or s.starts_at < p_before)
+   order by s.starts_at desc
+   limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;
+revoke all on function public.my_session_history(timestamptz, integer) from public, anon;
+grant execute on function public.my_session_history(timestamptz, integer) to authenticated;
